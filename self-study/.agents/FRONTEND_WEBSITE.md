@@ -6,7 +6,13 @@
 > - **Nguồn đặc tả:** `self-study/.agents/document.docx` (Đề án ý tưởng v1.0, 31/12/2026)
 > - **Vị trí source code:** `/Users/dxanoynomus/Desktop/SelfStudy_English/self-study/`
 > - **Cập nhật lần cuối:** 2026-12-31
-> - **Trạng thái hiện tại:** Phase 1 chưa bắt đầu (chỉ mới có template Vite + React + TypeScript mặc định)
+> - **Trạng thái hiện tại:** **Implemented & Build Verified (MVP Full-Stack)** — toàn bộ pages, layouts, stores, API client, Socket.IO `/challenge` và build `tsc -b && vite build` đã hoàn tất.
+> - **Ghi chú điều chỉnh thực tế so với đề án ban đầu:**
+>   - **Không dùng MSW:** Frontend kết nối trực tiếp Backend NestJS/PostgreSQL thật qua Vite proxy (`/api` & `/socket.io`).
+>   - **Audio = Web Speech API (`speechSynthesis`, `en-US`)** thay vì tải file MP3 từ S3 (qua hook `useSpeech()` + `AudioButton`), hỗ trợ chỉnh tốc độ `0.75x–1.5x`.
+>   - **UI Primitives tự build bằng Tailwind CSS v4** (accessibility: aria, focus ring, Escape) thay vì cài Radix.
+>   - **Vercel ready:** có `self-study/vercel.json` rewrite `/api/:path*` + SPA fallback và `VITE_WS_URL` cho Socket.IO kết nối thẳng tới Render/Railway.
+>   - **Google OAuth tùy chọn:** UI đọc `GET /api/v1/auth/config`, vô hiệu hóa nút Google khi chưa cấu hình credentials; có nút 1-click **"Dùng tài khoản demo (Alex • Lv.6)"**.
 > - **Cross-reference:** Xem hợp đồng API, database schema, Realtime events và business rules tại [BACKEND_WEBSITE.md](./BACKEND_WEBSITE.md). Mọi tên entity, enum (`NEW`, `LEARNING`, `REVIEW`, `MASTERED`, `DIFFICULT`, `Role`, `ContentStatus`, ...) và Socket.IO event (`queue:join`, `question:show`, `answer:submit`, ...) phải **giữ giống hệt** giữa hai file.
 
 ---

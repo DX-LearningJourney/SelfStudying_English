@@ -6,7 +6,13 @@
 > - **Nguồn đặc tả:** `self-study/.agents/document.docx` (Đề án ý tưởng v1.0, 31/12/2026)
 > - **Vị trí dự kiến:** `/Users/dxanoynomus/Desktop/SelfStudy_English/self-study-api/` *(chưa khởi tạo)*
 > - **Cập nhật lần cuối:** 2026-12-31
-> - **Trạng thái hiện tại:** Thiết kế kiến trúc — chưa tạo repository backend.
+> - **Trạng thái hiện tại:** **Implemented & Verified (MVP Full-Stack)** — NestJS 12 ESM + Prisma 6 + PostgreSQL 16 + Vitest + Socket.IO `/challenge` đã build, pass 10/10 unit tests, seed và smoke-test thành công.
+> - **Ghi chú điều chỉnh thực tế so với kiến trúc ban đầu:**
+>   - **NestJS 12 ESM + Vitest 5** (thay vì CommonJS + Jest); mọi relative import dùng đuôi `.js`.
+>   - **Prisma pinned v6** (`prisma@6`, `@prisma/client@6`) kèm `directUrl = env("DIRECT_URL")` tương thích Supabase Pooler (`6543`) + Direct (`5432`).
+>   - **Không dùng Redis / BullMQ / S3 / Docker ở MVP:** thay bằng `@nestjs/throttler` (rate-limit in-memory), `@nestjs/schedule` (cron rollover/snapshot/cleanup), SQL aggregation cho Leaderboard, in-memory Maps trong `ChallengeService` cho phòng & queue, và Web Speech API trên client.
+>   - **Challenge Bot (`LexiBot`):** ghép tự động sau 8s khi không có đối thủ hoặc bắt đầu phòng solo; `isSolo=true` và **không cộng XP**.
+>   - **Deploy recommendation:** Vercel (Frontend) + Supabase (PostgreSQL) + Render/Railway/Fly (NestJS API chạy liên tục cho Socket.IO & cron); đã thêm `GET /api/v1/health`, `trust proxy`, comma-separated `FRONTEND_URL` CORS và env `COOKIE_SECURE`/`COOKIE_SAMESITE`.
 > - **Cross-reference:** Xem giao diện, routes, TypeScript client types và MSW mock contracts tại [FRONTEND_WEBSITE.md](./FRONTEND_WEBSITE.md). Mọi tên entity, enum (`NEW`, `LEARNING`, `REVIEW`, `MASTERED`, `DIFFICULT`, `Role`, `ContentStatus`, ...) và Socket.IO event (`queue:join`, `question:show`, `answer:submit`, ...) phải **giữ giống hệt** giữa hai file.
 
 ---
