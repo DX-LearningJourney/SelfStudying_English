@@ -1,8 +1,8 @@
 # Self-Studying — English Vocabulary Learning Platform (IELTS & TOEIC)
 
 Nền tảng web học từ vựng tiếng Anh **Self-Studying** (*"Learn a little. Improve every day."*), gồm:
-- **`self-study/`** — Frontend SPA (Vite 8 + React 19 + TypeScript + Tailwind CSS v4 + TanStack Query + Zustand + Recharts + Socket.IO client).
-- **`self-study-api/`** — Backend API (Node.js + NestJS 12 ESM + TypeScript + PostgreSQL 16 + Prisma 6 + Socket.IO + Swagger).
+- **`frontend/`** — Frontend SPA (Vite 8 + React 19 + TypeScript + Tailwind CSS v4 + TanStack Query + Zustand + Recharts + Socket.IO client).
+- **`backend/`** — Backend API (Node.js + NestJS 12 ESM + TypeScript + PostgreSQL 16 + Prisma 6 + Socket.IO + Swagger).
 
 ---
 
@@ -22,9 +22,9 @@ brew services start postgresql@16
 /opt/homebrew/opt/postgresql@16/bin/createdb selfstudy
 ```
 
-### Bước 2: Chạy Backend (`self-study-api/`)
+### Bước 2: Chạy Backend (`backend/`)
 ```bash
-cd self-study-api
+cd backend
 cp .env.example .env   # Chỉnh DATABASE_URL & DIRECT_URL nếu user Postgres khác
 npm install
 npx prisma migrate dev
@@ -34,10 +34,10 @@ npm run dev            # Chạy tại http://localhost:3000/api/v1
 - **Swagger OpenAPI:** http://localhost:3000/api/docs
 - **Health check:** http://localhost:3000/api/v1/health
 
-### Bước 3: Chạy Frontend (`self-study/`)
+### Bước 3: Chạy Frontend (`frontend/`)
 Mở terminal thứ hai:
 ```bash
-cd self-study
+cd frontend
 cp .env.example .env   # Mặc định dùng Vite proxy (/api -> localhost:3000)
 npm install
 npm run dev            # Chạy tại http://localhost:5173
@@ -65,12 +65,12 @@ Sau khi chạy `npx prisma db seed`, có **16 tài khoản demo** (7 khóa học
 
 ```bash
 # Backend
-cd self-study-api
+cd backend
 npm run build
 npm test               # Vitest unit tests (SRS SM-2 & Challenge scoring)
 
 # Frontend
-cd self-study
+cd frontend
 npm run build          # tsc -b && vite build
 npm run lint           # ESLint
 ```
@@ -80,9 +80,9 @@ npm run lint           # ESLint
 ## 5. Deploy (Vercel + Supabase + Render)
 
 Kiến trúc production phù hợp nhất:
-- **Frontend (`self-study/`):** Deploy trên **Vercel** (static SPA + rewrite `/api/*`).
+- **Frontend (`frontend/`):** Deploy trên **Vercel** (static SPA + rewrite `/api/*`).
 - **Database:** **Supabase PostgreSQL** (dùng Prisma 6).
-- **Backend (`self-study-api/`):** Deploy trên host chạy liên tục như **Render**, **Railway**, hoặc **Fly.io** (KHÔNG chạy NestJS + Socket.IO + cron trên Vercel Serverless Functions).
+- **Backend (`backend/`):** Deploy trên host chạy liên tục như **Render**, **Railway**, hoặc **Fly.io** (KHÔNG chạy NestJS + Socket.IO + cron trên Vercel Serverless Functions).
 
 ### A. Supabase
 1. Tạo project mới trên Supabase.
@@ -91,23 +91,23 @@ Kiến trúc production phù hợp nhất:
    - **`DIRECT_URL`** (Direct connection, port `5432`): `postgresql://postgres.[ref]:[pw]@db.[ref].supabase.co:5432/postgres`
 3. Chạy seed một lần từ máy local (với 2 biến env trỏ tới Supabase):
    ```bash
-   cd self-study-api
+   cd backend
    npx prisma migrate deploy
    npx prisma db seed
    ```
 
-### B. Render (Backend `self-study-api`)
-- **Root Directory:** `self-study-api`
+### B. Render (Backend `backend`)
+- **Root Directory:** `backend`
 - **Build Command:** `npm ci && npx prisma generate && npm run build`
 - **Start Command:** `npx prisma migrate deploy && node dist/main`
 - **Health Check Path:** `/api/v1/health`
 - **Environment Variables:** `DATABASE_URL`, `DIRECT_URL`, `FRONTEND_URL` (domain Vercel, phân tách bằng dấu phẩy nếu nhiều domain), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `COOKIE_SECURE=true`, `COOKIE_SAMESITE=lax` (hoặc `none` nếu không dùng rewrite cùng origin), `GOOGLE_CLIENT_ID`/`SECRET`/`CALLBACK_URL` (tùy chọn).
 
-### C. Vercel (Frontend `self-study`)
-- **Root Directory:** `self-study`
+### C. Vercel (Frontend `frontend`)
+- **Root Directory:** `frontend`
 - **Build Command:** `npm run build`
 - **Output Directory:** `dist`
 - **Environment Variables:**
   - `VITE_API_URL=/api/v1`
   - `VITE_WS_URL=https://YOUR-API-HOST` (URL backend Render để Socket.IO `/challenge` kết nối trực tiếp).
-- Cập nhật đích rewrite `/api/:path*` trong `self-study/vercel.json` thành `https://YOUR-API-HOST/api/:path*`.
+- Cập nhật đích rewrite `/api/:path*` trong `frontend/vercel.json` thành `https://YOUR-API-HOST/api/:path*`.
