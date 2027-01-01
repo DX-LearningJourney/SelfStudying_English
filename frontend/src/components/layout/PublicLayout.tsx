@@ -99,7 +99,7 @@ export function PublicFooter() {
             Bắt đầu nhanh
           </p>
           <ul className="space-y-2 text-text-muted">
-            <li><Link to="/login" className="hover:text-text">Đăng nhập / Tài khoản Demo Alex</Link></li>
+            <li><Link to="/login" className="hover:text-text">Đăng nhập tài khoản</Link></li>
             <li><Link to="/register" className="hover:text-text">Tạo tài khoản miễn phí</Link></li>
             <li><Link to="/forgot-password" className="hover:text-text">Khôi phục mật khẩu</Link></li>
           </ul>

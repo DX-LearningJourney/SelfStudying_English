@@ -31,7 +31,18 @@ import type {
 
 export const api = {
   auth: {
-    config: () => apiFetch<{ googleEnabled: boolean }>('/auth/config', { skipAuthRetry: true }),
+    config: () =>
+      apiFetch<{
+        googleEnabled: boolean;
+        mode?: 'direct' | 'supabase' | null;
+        supabaseAuthorizeUrl?: string | null;
+      }>('/auth/config', { skipAuthRetry: true }),
+    supabaseExchange: (accessToken: string) =>
+      apiFetch<{ accessToken: string; user: User }>('/auth/supabase/exchange', {
+        method: 'POST',
+        body: JSON.stringify({ accessToken }),
+        skipAuthRetry: true,
+      }),
     login: (body: { email: string; password: string }) =>
       apiFetch<{ accessToken: string; user: User }>('/auth/login', {
         method: 'POST',

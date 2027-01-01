@@ -34,10 +34,96 @@ export class AuthService {
     private readonly config: ConfigService,
   ) {}
 
-  isGoogleEnabled(): boolean {
+  isDirectGoogleEnabled(): boolean {
     return Boolean(
       this.config.get<string>('GOOGLE_CLIENT_ID')?.trim() &&
         this.config.get<string>('GOOGLE_CLIENT_SECRET')?.trim(),
+    );
+  }
+
+  private resolveSupabaseUrl(): string | null {
+    const explicit = this.config.get<string>('SUPABASE_URL')?.trim();
+    if (explicit) return explicit.replace(/\/+$/, '');
+    const dbUrl = this.config.get<string>('DATABASE_URL') ?? '';
+    const refMatch =
+      dbUrl.match(/postgres\.([a-z0-9]{12,32})[:@]/) ??
+      dbUrl.match(/@db\.([a-z0-9]{12,32})\.supabase\.co/);
+    return refMatch?.[1] ? `https://${refMatch[1]}.supabase.co` : null;
+  }
+
+  isSupabaseGoogleEnabled(): boolean {
+    return Boolean(
+      this.resolveSupabaseUrl() && this.config.get<string>('SUPABASE_ANON_KEY')?.trim(),
+    );
+  }
+
+  isGoogleEnabled(): boolean {
+    return this.isDirectGoogleEnabled() || this.isSupabaseGoogleEnabled();
+  }
+
+  getAuthConfig(): {
+    googleEnabled: boolean;
+    mode: 'direct' | 'supabase' | null;
+    supabaseAuthorizeUrl: string | null;
+  } {
+    if (this.isDirectGoogleEnabled()) {
+      return { googleEnabled: true, mode: 'direct', supabaseAuthorizeUrl: null };
+    }
+    const sbUrl = this.resolveSupabaseUrl();
+    if (sbUrl && this.config.get<string>('SUPABASE_ANON_KEY')?.trim()) {
+      return {
+        googleEnabled: true,
+        mode: 'supabase',
+        supabaseAuthorizeUrl: `${sbUrl}/auth/v1/authorize?provider=google`,
+      };
+    }
+    return { googleEnabled: false, mode: null, supabaseAuthorizeUrl: null };
+  }
+
+  async exchangeSupabaseAccessToken(
+    supabaseAccessToken: string,
+    meta?: { userAgent?: string; ipAddress?: string },
+  ) {
+    const sbUrl = this.resolveSupabaseUrl();
+    const anonKey = this.config.get<string>('SUPABASE_ANON_KEY')?.trim();
+    if (!sbUrl || !anonKey) {
+      throw new BadRequestException('Supabase Auth chưa được cấu hình SUPABASE_ANON_KEY.');
+    }
+
+    const resp = await fetch(`${sbUrl}/auth/v1/user`, {
+      headers: {
+        Authorization: `Bearer ${supabaseAccessToken}`,
+        apikey: anonKey,
+      },
+    });
+    if (!resp.ok) {
+      throw new UnauthorizedException('Không thể xác thực phiên Google từ Supabase.');
+    }
+
+    const sbUser = (await resp.json()) as {
+      id?: string;
+      email?: string;
+      user_metadata?: { full_name?: string; name?: string; avatar_url?: string; picture?: string };
+    };
+    if (!sbUser.id || !sbUser.email) {
+      throw new UnauthorizedException('Tài khoản Google không cung cấp địa chỉ email hợp lệ.');
+    }
+
+    const displayName =
+      sbUser.user_metadata?.full_name ||
+      sbUser.user_metadata?.name ||
+      sbUser.email.split('@')[0] ||
+      'Learner';
+    const avatarUrl = sbUser.user_metadata?.avatar_url || sbUser.user_metadata?.picture || null;
+
+    return this.handleGoogleUser(
+      {
+        providerId: sbUser.id,
+        email: sbUser.email,
+        displayName,
+        avatarUrl,
+      },
+      meta,
     );
   }
 

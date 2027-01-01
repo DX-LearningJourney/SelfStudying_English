@@ -47,3 +47,9 @@ export class VerifyEmailDto {
   @IsString()
   token: string;
 }
+
+export class SupabaseExchangeDto {
+  @IsString()
+  @MinLength(16)
+  accessToken: string;
+}

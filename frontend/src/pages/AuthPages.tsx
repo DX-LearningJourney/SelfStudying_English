@@ -18,41 +18,69 @@ import { Tooltip } from '../components/ui/overlay';
 function AuthSplitLayout({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-screen bg-bg lg:grid-cols-12">
-      {/* Inspiration Panel */}
-      <div className="hidden flex-col justify-between bg-navy-900 p-10 text-white lg:col-span-5 lg:flex">
-        <Link to="/">
-          <div className="inline-flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-navy-950 font-extrabold">
+      {/* Left Inspiration Panel with Custom Background Artwork */}
+      <div className="relative hidden overflow-hidden bg-navy-950 p-10 text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
+        {/* Background Image */}
+        <img
+          src="/auth-hero-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center scale-[1.01]"
+        />
+        {/* Layered Gradient Veil for Crisp Typography Contrast while Showcasing Window Artwork */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-navy-950/80 via-navy-950/30 to-navy-950/92"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_85%,rgba(13,148,136,0.28),transparent_55%)]"
+        />
+
+        {/* Top Brand Header */}
+        <div className="relative z-10">
+          <Link to="/" className="inline-flex items-center gap-2.5 drop-shadow">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-primary font-heading text-base font-extrabold text-on-accent shadow-glow ring-1 ring-white/20">
               S
             </div>
-            <span className="font-heading text-lg font-extrabold">Self-Studying</span>
-          </div>
-        </Link>
+            <div>
+              <span className="font-heading text-lg font-extrabold tracking-tight text-white">
+                Self-Studying
+              </span>
+              <span className="block text-[11px] font-medium text-teal-200/90">
+                IELTS • TOEIC • General
+              </span>
+            </div>
+          </Link>
+        </div>
 
-        <div className="space-y-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-teal-200">
+        {/* Bottom Frosted Glass Inspiration Card */}
+        <div className="relative z-10 space-y-5 rounded-3xl border border-white/15 bg-navy-950/55 p-6 shadow-lg backdrop-blur-md">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-300/25 bg-teal-400/15 px-3 py-1 text-xs font-semibold text-teal-200">
             <Sparkles className="h-3.5 w-3.5" /> Learn a little. Improve every day.
           </span>
-          <h2 className="font-heading text-3xl font-extrabold leading-tight">
+          <h2 className="font-heading text-2xl font-extrabold leading-snug text-white xl:text-[28px]">
             Mỗi ngày một bước tiến — chinh phục tiếng Anh theo mục tiêu của bạn.
           </h2>
-          <p className="text-sm leading-relaxed text-slate-300">
+          <p className="text-sm leading-relaxed text-slate-200/90">
             “Small daily progress beats occasional perfection.” — Chỉ 10 phút chủ động nhớ lại mỗi ngày
             giúp vốn từ IELTS & TOEIC đi vào trí nhớ dài hạn.
           </p>
-          <div className="inline-flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-            <Flame className="h-6 w-6 text-lime-bright" />
+          <div className="inline-flex items-center gap-3 rounded-2xl border border-white/12 bg-white/10 px-4 py-3 backdrop-blur-xs">
+            <Flame className="h-6 w-6 shrink-0 fill-[#FDBA74] text-[#FB923C]" />
             <div>
-              <p className="text-xs text-slate-300">Mục tiêu gợi ý hôm nay</p>
-              <p className="text-sm font-bold">10 từ mới + 8 từ đến hạn ôn tập</p>
+              <p className="text-xs text-slate-200/85">Mục tiêu gợi ý hôm nay</p>
+              <p className="text-sm font-bold text-white">10 từ mới + 8 từ đến hạn ôn tập</p>
             </div>
           </div>
         </div>
 
-        <p className="text-xs text-slate-400">© 2026 Self-Studying • IELTS & TOEIC Vocabulary</p>
+        <p className="relative z-10 text-xs text-slate-300/80">
+          © 2027 Self-Studying • IELTS & TOEIC Vocabulary
+        </p>
       </div>
 
-      {/* Form Panel */}
+      {/* Right Form Panel */}
       <div className="flex flex-col justify-center px-4 py-10 sm:px-8 lg:col-span-7">
         <div className="mx-auto w-full max-w-md">
           <div className="mb-6 lg:hidden">
@@ -75,16 +103,24 @@ function GoogleButton({ label }: { label: string }) {
   });
   const enabled = cfg.data?.googleEnabled ?? false;
 
+  const handleGoogleClick = () => {
+    if (!enabled) return;
+    if (cfg.data?.mode === 'supabase' && cfg.data.supabaseAuthorizeUrl) {
+      const redirectTo = `${window.location.origin}/auth/callback`;
+      window.location.href = `${cfg.data.supabaseAuthorizeUrl}&redirect_to=${encodeURIComponent(redirectTo)}`;
+      return;
+    }
+    window.location.href = `${API_BASE}/auth/google`;
+  };
+
   const btn = (
     <Button
       variant="outline"
-      className="w-full"
       disabled={!enabled}
-      onClick={() => {
-        if (enabled) window.location.href = `${API_BASE}/auth/google`;
-      }}
+      onClick={handleGoogleClick}
+      className="mx-auto h-[46px] min-w-[272px] sm:min-w-[304px] rounded-2xl px-7 text-[16.5px] font-semibold gap-3 shadow-sm hover:-translate-y-0.5 hover:border-accent/55 hover:shadow-md"
     >
-      <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="h-[19px] w-[19px] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
         <path
           fill="#4285F4"
           d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
@@ -108,14 +144,15 @@ function GoogleButton({ label }: { label: string }) {
 
   if (!enabled) {
     return (
-      <div className="w-full">
-        <Tooltip content="Google OAuth chưa được cấu hình">
-          <div className="w-full">{btn}</div>
+      <div className="flex w-full justify-center">
+        <Tooltip content="Cần cấu hình GOOGLE_CLIENT_ID/SECRET hoặc SUPABASE_ANON_KEY ở Backend">
+          <div className="inline-flex justify-center">{btn}</div>
         </Tooltip>
       </div>
     );
   }
-  return btn;
+
+  return <div className="flex w-full justify-center">{btn}</div>;
 }
 
 const loginSchema = z.object({
@@ -131,7 +168,6 @@ export function LoginPage() {
   const pushToast = useUiStore((s) => s.pushToast);
   const [showPass, setShowPass] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-  const [demoLoading, setDemoLoading] = useState(false);
 
   const {
     register,
@@ -154,33 +190,20 @@ export function LoginPage() {
     }
   };
 
-  const handleDemoLogin = async () => {
-    setDemoLoading(true);
-    await doLogin({ email: 'alex@demo.selfstudying.local', password: 'Demo@12345' });
-    setDemoLoading(false);
-  };
-
   return (
     <AuthSplitLayout>
-      <h1 className="font-heading text-2xl font-extrabold text-text">Welcome back</h1>
-      <p className="mt-1 text-sm text-text-muted">Đăng nhập để tiếp tục chuỗi ngày học của bạn.</p>
+      <div className="text-center sm:text-left">
+        <h1 className="font-heading text-2xl font-extrabold text-text sm:text-[28px]">Welcome back</h1>
+        <p className="mt-1 text-sm text-text-muted">Đăng nhập để tiếp tục chuỗi ngày học của bạn.</p>
+      </div>
 
-      <div className="mt-6 space-y-3">
-        <Button
-          variant="secondary"
-          className="w-full font-semibold"
-          loading={demoLoading}
-          onClick={handleDemoLogin}
-        >
-          <Sparkles className="h-4 w-4" /> Dùng tài khoản demo (Alex • Lv.6)
-        </Button>
-
+      <div className="mt-7 flex justify-center">
         <GoogleButton label="Continue with Google" />
       </div>
 
-      <div className="my-5 flex items-center gap-3 text-xs text-text-subtle">
+      <div className="my-6 flex items-center gap-3 text-xs text-text-subtle">
         <div className="h-px flex-1 bg-border" />
-        <span>or</span>
+        <span>hoặc đăng nhập bằng email</span>
         <div className="h-px flex-1 bg-border" />
       </div>
 
@@ -251,10 +274,15 @@ const registerSchema = z
     confirmPassword: z.string(),
     agree: z.boolean().refine((v) => v === true, 'Bạn cần đồng ý với Điều khoản & Chính sách bảo mật'),
   })
-  .refine((d) => d.password === d.confirmPassword, {
+  .refine((d) => d.password === confirmPasswordMatch(d), {
     path: ['confirmPassword'],
     message: 'Mật khẩu nhập lại không khớp',
   });
+
+function confirmPasswordMatch(d: { confirmPassword: string }) {
+  return d.confirmPassword;
+}
+
 type RegisterValues = z.infer<typeof registerSchema>;
 
 export function RegisterPage() {
@@ -291,16 +319,18 @@ export function RegisterPage() {
 
   return (
     <AuthSplitLayout>
-      <h1 className="font-heading text-2xl font-extrabold text-text">Tạo tài khoản mới</h1>
-      <p className="mt-1 text-sm text-text-muted">Thiết lập lộ trình học từ vựng cá nhân trong 1 phút.</p>
+      <div className="text-center sm:text-left">
+        <h1 className="font-heading text-2xl font-extrabold text-text sm:text-[28px]">Tạo tài khoản mới</h1>
+        <p className="mt-1 text-sm text-text-muted">Thiết lập lộ trình học từ vựng cá nhân trong 1 phút.</p>
+      </div>
 
-      <div className="mt-5">
+      <div className="mt-6 flex justify-center">
         <GoogleButton label="Sign up with Google" />
       </div>
 
-      <div className="my-5 flex items-center gap-3 text-xs text-text-subtle">
+      <div className="my-6 flex items-center gap-3 text-xs text-text-subtle">
         <div className="h-px flex-1 bg-border" />
-        <span>or</span>
+        <span>hoặc đăng ký bằng email</span>
         <div className="h-px flex-1 bg-border" />
       </div>
 
@@ -448,18 +478,54 @@ export function ForgotPasswordPage() {
 
 export function AuthCallbackPage() {
   const navigate = useNavigate();
+  const setSession = useAuthStore((s) => s.setSession);
+  const hydrateTheme = useThemeStore((s) => s.hydrateFromUserSettings);
+  const pushToast = useUiStore((s) => s.pushToast);
 
   useEffect(() => {
     (async () => {
-      const token = await refreshAccessToken();
-      const user = useAuthStore.getState().user;
-      if (token && user) {
-        navigate(user.onboarded ? '/app/dashboard' : '/onboarding', { replace: true });
-      } else {
-        navigate('/login', { replace: true });
+      try {
+        // 1. Check if Supabase OAuth redirected back with #access_token=... (or an OAuth error)
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        const searchParams = new URLSearchParams(window.location.search);
+        const oauthError =
+          hashParams.get('error_description') ||
+          searchParams.get('error_description') ||
+          hashParams.get('error') ||
+          searchParams.get('error');
+        if (oauthError) {
+          pushToast({ title: 'Đăng nhập Google đã hủy', description: oauthError, variant: 'error' });
+          navigate('/login', { replace: true });
+          return;
+        }
+
+        const sbAccessToken = hashParams.get('access_token');
+        if (sbAccessToken) {
+          const res = await api.auth.supabaseExchange(sbAccessToken);
+          setSession(res.accessToken, res.user);
+          hydrateTheme(res.user.settings);
+          pushToast({ title: `Chào mừng, ${res.user.displayName}!`, variant: 'success' });
+          navigate(res.user.onboarded ? '/app/dashboard' : '/onboarding', { replace: true });
+          return;
+        }
+
+        // 2. Otherwise handle Direct Passport Google OAuth via refresh cookie
+        const token = await refreshAccessToken();
+        const user = useAuthStore.getState().user;
+        if (token && user) {
+          navigate(user.onboarded ? '/app/dashboard' : '/onboarding', { replace: true });
+          return;
+        }
+      } catch (err) {
+        pushToast({
+          title: 'Đăng nhập Google thất bại',
+          description: err instanceof ApiError ? err.message : 'Vui lòng thử lại.',
+          variant: 'error',
+        });
       }
+      navigate('/login', { replace: true });
     })();
-  }, [navigate]);
+  }, [hydrateTheme, navigate, pushToast, setSession]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-bg">

@@ -24,6 +24,7 @@ import {
   LoginDto,
   RegisterDto,
   ResetPasswordDto,
+  SupabaseExchangeDto,
   VerifyEmailDto,
 } from './dto/auth.dto.js';
 
@@ -33,8 +34,8 @@ class GoogleAuthGuard extends AuthGuard('google') {
     super();
   }
   canActivate(context: ExecutionContext) {
-    if (!this.auth.isGoogleEnabled()) {
-      throw new NotFoundException('Google OAuth chưa được cấu hình.');
+    if (!this.auth.isDirectGoogleEnabled()) {
+      throw new NotFoundException('Google OAuth trực tiếp chưa được cấu hình.');
     }
     return super.canActivate(context);
   }
@@ -51,7 +52,23 @@ export class AuthController {
   @Public()
   @Get('config')
   getConfig() {
-    return { googleEnabled: this.auth.isGoogleEnabled() };
+    return this.auth.getAuthConfig();
+  }
+
+  @Public()
+  @HttpCode(200)
+  @Post('supabase/exchange')
+  async supabaseExchange(
+    @Body() dto: SupabaseExchangeDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.auth.exchangeSupabaseAccessToken(dto.accessToken, {
+      userAgent: req.headers['user-agent'],
+      ipAddress: req.ip,
+    });
+    res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, this.auth.getRefreshCookieOptions());
+    return { accessToken: result.accessToken, user: result.user };
   }
 
   @Public()
