@@ -17,8 +17,12 @@ export class DashboardController {
 
   @Get('summary')
   async getSummary(@CurrentUser() user: AuthUser) {
-    const [profile, goal, streak, dueCount, badges, recentSessions, allPractice, myAttempts] =
+    const [dbUser, profile, goal, streak, dueCount, badges, recentSessions, allPractice, myAttempts] =
       await Promise.all([
+        this.prisma.user.findUnique({
+          where: { id: user.id },
+          select: { displayName: true, avatarUrl: true },
+        }),
         this.prisma.userProfile.findUnique({ where: { userId: user.id } }),
         this.prisma.learningGoal.findUnique({ where: { userId: user.id } }),
         this.prisma.streak.findUnique({ where: { userId: user.id } }),
@@ -89,7 +93,12 @@ export class DashboardController {
     const weekReviewed = weekActs.reduce((sum, a) => sum + a.reviewedWords, 0);
 
     return {
-      user: { displayName: user.displayName, quote: profile?.quote ?? null, targetExam: profile?.targetExam ?? 'IELTS' },
+      user: {
+        displayName: dbUser?.displayName ?? user.displayName,
+        avatarUrl: dbUser?.avatarUrl ?? null,
+        quote: profile?.quote ?? null,
+        targetExam: profile?.targetExam ?? 'IELTS',
+      },
       dailyGoal: {
         wordsCompleted: todayWords,
         wordsTarget: wordsPerDay,

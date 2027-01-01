@@ -1,10 +1,13 @@
-import { useState, type FormEvent } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import {
+  Bell,
   BookOpen,
+  CheckCheck,
   ChevronLeft,
   ChevronRight,
+  Dices,
   Flame,
   GraduationCap,
   HelpCircle,
@@ -14,6 +17,7 @@ import {
   Moon,
   Search,
   Settings,
+  Sparkles,
   Sun,
   Swords,
   Trophy,
@@ -29,7 +33,10 @@ import { useOnlineStatus } from '../../hooks/useSpeech';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { useThemeStore } from '../../stores/useThemeStore';
 import { useUiStore } from '../../stores/useUiStore';
-import { Avatar, BrandLogo } from '../shared/SharedComponents';
+import { getRankFromXp } from '../../lib/avatars';
+import { formatNumber, getTimeGreeting } from '../../lib/format';
+import { pickRandomQuote } from '../../lib/quotes';
+import { Avatar, AvatarPickerModal, BrandLogo } from '../shared/SharedComponents';
 import { Button, Input } from '../ui/primitives';
 import { Dialog, DropdownMenu } from '../ui/overlay';
 
@@ -44,6 +51,7 @@ const NAV_ITEMS = [
 
 export function AppShell() {
   const navigate = useNavigate();
+  const location = useLocation();
   const online = useOnlineStatus();
   const user = useAuthStore((s) => s.user);
   const clearSession = useAuthStore((s) => s.clearSession);
@@ -59,6 +67,20 @@ export function AppShell() {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [feedbackText, setFeedbackText] = useState('');
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifRead, setNotifRead] = useState(false);
+  const [notifQuote, setNotifQuote] = useState(() => pickRandomQuote());
+  const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      if (!notifRef.current?.contains(e.target as Node)) setNotifOpen(false);
+    };
+    document.addEventListener('mousedown', onDoc);
+    return () => document.removeEventListener('mousedown', onDoc);
+  }, [notifOpen]);
 
   const summaryQuery = useQuery({
     queryKey: queryKeys.dashboard.summary,
@@ -70,6 +92,8 @@ export function AppShell() {
   const xp = summaryQuery.data?.xp.total ?? user?.profile?.xp ?? 0;
   const level = summaryQuery.data?.xp.level ?? user?.profile?.level ?? 1;
   const streak = summaryQuery.data?.streak.current ?? user?.streak?.currentStreak ?? 0;
+  const rank = getRankFromXp(xp);
+  const unreadCount = notifRead ? 0 : (dueCount > 0 ? 2 : 1);
 
   const handleLogout = async () => {
     try {
@@ -94,7 +118,7 @@ export function AppShell() {
       <aside
         aria-label="Thanh điều hướng ứng dụng"
         className={cn(
-          'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-surface transition-all duration-200 md:flex',
+          'sticky top-0 z-30 hidden h-screen shrink-0 flex-col border-r border-border bg-surface/85 backdrop-blur-xl transition-[width] duration-300 ease-[var(--ease-out)] md:flex',
           collapsed ? 'w-[72px]' : 'w-[72px] lg:w-[248px]',
         )}
       >
@@ -129,22 +153,26 @@ export function AppShell() {
                   const active =
                     isActive || (item.matchPrefix && window.location.pathname.startsWith(item.matchPrefix));
                   return cn(
-                    'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
+                    'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200',
+                    "before:absolute before:-left-2.5 before:top-1/2 before:h-6 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-gradient-primary before:transition-opacity before:content-['']",
                     active
-                      ? 'bg-accent-soft text-accent-fg font-semibold'
-                      : 'text-text-muted hover:bg-bg-subtle hover:text-text',
+                      ? 'bg-accent-soft text-accent-fg font-semibold before:opacity-100'
+                      : 'text-text-muted hover:bg-bg-subtle hover:text-text before:opacity-0',
                     collapsed ? 'justify-center' : 'justify-center lg:justify-start',
                   );
                 }}
               >
-                <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+                <Icon
+                  className="h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  strokeWidth={1.75}
+                />
                 <span className={cn('truncate', collapsed ? 'hidden' : 'hidden lg:inline')}>
                   {item.label}
                 </span>
                 {item.badgeDue && dueCount > 0 && (
                   <span
                     className={cn(
-                      'ml-auto rounded-full bg-accent px-1.5 py-0.5 text-[11px] font-bold text-white tabular-nums',
+                      'ml-auto rounded-full bg-gradient-primary px-1.5 py-0.5 text-[11px] font-bold text-on-accent tabular-nums shadow-glow',
                       collapsed ? 'hidden' : 'hidden lg:inline-block',
                     )}
                   >
@@ -184,11 +212,13 @@ export function AppShell() {
                 to="/app/settings/profile"
                 className="flex min-w-0 items-center gap-2.5 hover:opacity-90"
               >
-                <Avatar name={user.displayName} avatarUrl={user.avatarUrl} size="sm" />
+                <Avatar name={user.displayName} avatarUrl={user.avatarUrl} xp={xp} size="sm" />
                 <div className={cn('min-w-0', collapsed ? 'hidden' : 'hidden lg:block')}>
-                  <p className="truncate text-sm font-semibold text-text">{user.displayName}</p>
+                  <p className="truncate text-sm font-semibold text-text">
+                    {user.displayName} <span title={`Hạng ${rank.name}`}>{rank.icon}</span>
+                  </p>
                   <p className="text-xs text-text-subtle tabular-nums">
-                    Lv.{level} • {xp} XP
+                    Lv.{level} • {formatNumber(xp)} XP
                   </p>
                 </div>
               </Link>
@@ -222,7 +252,7 @@ export function AppShell() {
         )}
 
         {/* Topbar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur sm:px-6">
+        <header className="glass sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border/70 px-4 sm:px-6">
           <div className="flex items-center gap-3 md:hidden">
             <Link to="/app/dashboard">
               <BrandLogo compact />
@@ -241,9 +271,122 @@ export function AppShell() {
           </form>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden items-center gap-1.5 rounded-full bg-lime-soft px-3 py-1 text-xs font-bold text-lime-fg sm:inline-flex tabular-nums">
-              <Flame className="h-3.5 w-3.5 fill-current" />
+            <div
+              title="Chuỗi ngày học liên tiếp"
+              className="hidden items-center gap-1.5 rounded-full border border-flame/25 bg-flame-soft px-3 py-1 text-xs font-bold text-flame-fg sm:inline-flex tabular-nums"
+            >
+              <Flame className={cn('h-3.5 w-3.5 fill-flame text-flame', streak > 0 && 'animate-flame')} />
               <span>{streak} ngày</span>
+            </div>
+
+            {/* Topbar Notification Bell with Avatar + Inspired Quote */}
+            <div ref={notifRef} className="relative">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Thông báo học tập"
+                onClick={() => setNotifOpen((v) => !v)}
+                className="relative"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute right-1.5 top-1.5 flex h-2.5 w-2.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-flame opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-flame" />
+                  </span>
+                )}
+              </Button>
+
+              {notifOpen && (
+                <div className="animate-fade-up absolute right-0 z-50 mt-2 w-80 sm:w-96 rounded-2xl border border-border bg-surface-elevated p-4 shadow-lg">
+                  <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {user && (
+                        <Avatar
+                          name={user.displayName}
+                          avatarUrl={user.avatarUrl}
+                          xp={xp}
+                          showRankBadge
+                          size="md"
+                          onClick={() => {
+                            setNotifOpen(false);
+                            setAvatarPickerOpen(true);
+                          }}
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <p className="truncate font-heading text-sm font-extrabold text-text">
+                          {getTimeGreeting(user?.displayName ?? 'bạn')}
+                        </p>
+                        <p className="text-[11px] font-semibold text-text-muted">
+                          {rank.icon} Hạng {rank.name} ({rank.nameVi}) • {formatNumber(xp)} XP
+                        </p>
+                      </div>
+                    </div>
+                    {!notifRead && (
+                      <button
+                        type="button"
+                        onClick={() => setNotifRead(true)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-accent-soft px-2 py-1 text-[11px] font-bold text-accent-fg hover:opacity-90 cursor-pointer"
+                      >
+                        <CheckCheck className="h-3 w-3" /> Đã đọc
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="mt-3 space-y-2 text-xs">
+                    {dueCount > 0 ? (
+                      <Link
+                        to="/app/review"
+                        onClick={() => setNotifOpen(false)}
+                        className="block rounded-xl border border-accent/30 bg-accent-soft/40 p-2.5 transition hover:bg-accent-soft/70"
+                      >
+                        <p className="font-bold text-text">🔔 {dueCount} từ vựng đến hạn ôn SRS</p>
+                        <p className="mt-0.5 text-text-muted">
+                          Ôn ngay trong 5 phút để không bị rơi khỏi đường cong ghi nhớ.
+                        </p>
+                      </Link>
+                    ) : (
+                      <div className="rounded-xl border border-border bg-bg-subtle/60 p-2.5">
+                        <p className="font-bold text-text">✅ Bạn đã hoàn tất toàn bộ từ đến hạn!</p>
+                        <p className="mt-0.5 text-text-muted">
+                          Hãy học thêm bộ từ mới hoặc thử sức ở Đấu trường Thách đấu.
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="rounded-xl border border-border bg-bg-subtle/60 p-2.5">
+                      <p className="font-bold text-text">
+                        {rank.icon} Tiến độ thăng hạng {rank.nextRankName ?? rank.name}
+                      </p>
+                      <p className="mt-0.5 text-text-muted">
+                        {rank.nextRankName
+                          ? `Tích lũy thêm ${formatNumber(rank.remainingXp)} XP để đạt hạng ${rank.nextRankName} (${rank.nextRankNameVi}).`
+                          : 'Bạn đang giữ hạng cao nhất: Kim Cương!'}
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl border border-accent/25 bg-accent-soft/25 p-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-accent-fg">
+                          <Sparkles className="h-3 w-3" /> Quote truyền cảm hứng
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setNotifQuote((q) => pickRandomQuote(q.id))}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent hover:underline cursor-pointer"
+                        >
+                          <Dices className="h-3 w-3" /> Đổi
+                        </button>
+                      </div>
+                      <p className="mt-1 font-semibold italic text-text">“{notifQuote.en}”</p>
+                      <p className="mt-0.5 text-[11px] text-text-muted">
+                        {notifQuote.vi} — <span className="font-semibold">{notifQuote.author}</span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             <Button
@@ -263,10 +406,15 @@ export function AppShell() {
                     aria-label="Mở menu tài khoản"
                     className="flex items-center gap-2 rounded-full p-0.5 hover:opacity-90 cursor-pointer"
                   >
-                    <Avatar name={user.displayName} avatarUrl={user.avatarUrl} size="sm" />
+                    <Avatar name={user.displayName} avatarUrl={user.avatarUrl} xp={xp} size="sm" />
                   </button>
                 }
                 items={[
+                  {
+                    label: 'Đổi Avatar (12 hình mẫu)',
+                    icon: <Sparkles className="h-4 w-4" />,
+                    onClick: () => setAvatarPickerOpen(true),
+                  },
                   {
                     label: 'Hồ sơ & Cài đặt',
                     icon: <UserIcon className="h-4 w-4" />,
@@ -294,7 +442,10 @@ export function AppShell() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6">
+        <main
+          key={location.pathname}
+          className="animate-fade-up mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 sm:px-6"
+        >
           <Outlet />
         </main>
       </div>
@@ -302,7 +453,7 @@ export function AppShell() {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Điều hướng di động"
-        className="fixed bottom-0 left-0 right-0 z-30 flex h-16 items-center justify-around border-t border-border bg-surface px-1 md:hidden"
+        className="glass fixed bottom-0 left-0 right-0 z-30 flex h-16 items-center justify-around border-t border-border/70 px-1 pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {[
           { to: '/app/dashboard', label: 'Trang chủ', icon: Home },
@@ -317,12 +468,14 @@ export function AppShell() {
               to={m.to}
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-medium',
-                  isActive ? 'text-accent font-semibold' : 'text-text-subtle',
+                  'group flex flex-col items-center gap-0.5 px-2 py-1 text-[11px] font-medium transition-colors',
+                  isActive ? 'active text-accent font-semibold' : 'text-text-subtle',
                 )
               }
             >
-              <Icon className="h-5 w-5" strokeWidth={1.75} />
+              <span className="flex h-7 w-12 items-center justify-center rounded-full transition-all duration-300 group-[.active]:bg-accent-soft">
+                <Icon className="h-5 w-5" strokeWidth={1.75} />
+              </span>
               <span>{m.label}</span>
             </NavLink>
           );
@@ -340,11 +493,11 @@ export function AppShell() {
       {/* Mobile Drawer */}
       {mobileDrawerOpen && (
         <div
-          className="fixed inset-0 z-50 bg-navy-950/60 md:hidden"
+          className="fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-sm md:hidden"
           onClick={() => setMobileDrawerOpen(false)}
         >
           <div
-            className="absolute bottom-0 left-0 right-0 rounded-t-2xl border-t border-border bg-surface p-5"
+            className="animate-fade-up absolute bottom-0 left-0 right-0 rounded-t-3xl border-t border-border bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between">
@@ -444,6 +597,12 @@ export function AppShell() {
           </div>
         </div>
       </Dialog>
+
+      <AvatarPickerModal
+        open={avatarPickerOpen}
+        onClose={() => setAvatarPickerOpen(false)}
+        currentAvatarUrl={user?.avatarUrl}
+      />
     </div>
   );
 }

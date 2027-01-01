@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Bell,
+  Dices,
   Download,
+  Images,
   Palette,
   Quote,
   RotateCcw,
@@ -13,13 +16,15 @@ import {
   Volume2,
 } from 'lucide-react';
 import { api } from '../lib/api/endpoints';
+import { queryKeys } from '../lib/api/queryKeys';
 import { useAuthStore } from '../stores/useAuthStore';
 import { useThemeStore } from '../stores/useThemeStore';
 import { useUiStore } from '../stores/useUiStore';
 import type { AccentKey, BgPreset, DensityMode, ExamType, LevelType, ThemeMode } from '../types/entities';
-import { Avatar } from '../components/shared/SharedComponents';
-import { PRESET_AVATARS } from '../lib/avatars';
-import { Button, Card, Input, Select, Switch } from '../components/ui/primitives';
+import { Avatar, AvatarPickerModal, RankProgressCard } from '../components/shared/SharedComponents';
+import { pickRandomAvatarUrl, RANDOM_AVATARS } from '../lib/avatars';
+import { INSPIRED_QUOTES, pickRandomQuote } from '../lib/quotes';
+import { Badge, Button, Card, Input, Select, Switch } from '../components/ui/primitives';
 import { Dialog } from '../components/ui/overlay';
 import { cn } from '../lib/cn';
 
@@ -42,17 +47,10 @@ const ACCENT_PALETTES: Array<{ key: AccentKey; name: string; swatch: string }> =
   { key: 'rose', name: 'Soft Berry', swatch: '#BE123C' },
 ];
 
-const PRESET_QUOTES = [
-  'Small daily progress beats occasional perfection.',
-  'Learn a little. Improve every day.',
-  'Consistency turns effort into fluency.',
-  'A word a day builds a stronger voice tomorrow.',
-  'Focus on understanding, not rushing.',
-];
-
 export function SettingsPage() {
   const { tab = 'profile' } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const clearSession = useAuthStore((s) => s.clearSession);
@@ -85,6 +83,8 @@ export function SettingsPage() {
   const [showStreak, setShowStreak] = useState(user?.settings?.showStreak ?? true);
   const [saving, setSaving] = useState(false);
   const [deleteDialog, setDeleteDialog] = useState(false);
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [quoteTagFilter, setQuoteTagFilter] = useState<string>('ALL');
 
   if (!SETTINGS_TABS.some((t) => t.key === tab)) {
     return <Navigate to="/app/settings/profile" replace />;
@@ -144,27 +144,104 @@ export function SettingsPage() {
         <Card className="lg:col-span-9 p-6 space-y-5">
           {tab === 'profile' && (
             <>
-              <h2 className="font-heading text-lg font-bold">Hồ sơ cá nhân</h2>
-              <div className="flex flex-wrap items-center gap-4">
-                <Avatar name={displayName || 'U'} avatarUrl={avatarUrl || null} size="xl" />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
                 <div>
-                  <p className="text-xs font-semibold text-text-muted mb-2">Chọn avatar mặc định</p>
-                  <div className="flex flex-wrap gap-2">
-                    {PRESET_AVATARS.map((av) => (
+                  <h2 className="font-heading text-lg font-bold text-text">Hồ sơ cá nhân & Hạng kinh nghiệm</h2>
+                  <p className="text-xs text-text-muted">
+                    Nhấn trực tiếp vào ảnh đại diện để mở bộ sưu tập 12 Avatar hoặc chọn ngẫu nhiên.
+                  </p>
+                </div>
+                <Badge tone="accent">Tài khoản {user?.provider === 'GOOGLE' ? 'Google' : 'Hệ thống'}</Badge>
+              </div>
+
+              {/* Profile Header + Rank Card inspired by profile.ejs */}
+              <div className="grid gap-5 rounded-2xl border border-border bg-bg-subtle/40 p-5 md:grid-cols-12 md:items-center">
+                <div className="flex flex-col items-center text-center md:col-span-4">
+                  <Avatar
+                    name={displayName || user?.displayName || 'U'}
+                    avatarUrl={avatarUrl || user?.avatarUrl}
+                    xp={user?.profile?.xp ?? 0}
+                    showRankBadge
+                    editable
+                    size="2xl"
+                    onClick={() => setAvatarModalOpen(true)}
+                  />
+                  <p className="mt-3 font-heading text-base font-extrabold text-text">
+                    {displayName || user?.displayName}
+                  </p>
+                  <p className="text-xs text-text-subtle break-all">{user?.email}</p>
+
+                  <div className="mt-3 flex flex-wrap justify-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setAvatarModalOpen(true)}
+                    >
+                      <Images className="h-3.5 w-3.5" /> Chọn 12 Avatar
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      loading={saving}
+                      onClick={async () => {
+                        const next = pickRandomAvatarUrl(avatarUrl || user?.avatarUrl);
+                        setAvatarUrl(next);
+                        setSaving(true);
+                        try {
+                          const updated = await api.users.updateProfile({ avatarUrl: next });
+                          setUser(updated);
+                          void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.summary });
+                          pushToast({ title: 'Đã đổi avatar ngẫu nhiên!', variant: 'success' });
+                        } finally {
+                          setSaving(false);
+                        }
+                      }}
+                    >
+                      <Dices className="h-3.5 w-3.5" /> Ngẫu nhiên
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="space-y-3 md:col-span-8">
+                  <RankProgressCard
+                    xp={user?.profile?.xp ?? 0}
+                    level={user?.profile?.level ?? 1}
+                    levelTitle={user?.profile?.levelTitle}
+                    className="bg-surface"
+                  />
+
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <p className="text-xs font-semibold text-text-muted">Chọn nhanh trong 12 Avatar mẫu:</p>
                       <button
-                        key={av.id}
                         type="button"
-                        onClick={() => setAvatarUrl(av.id)}
-                        className={cn(
-                          'flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br text-lg cursor-pointer transition',
-                          av.bg,
-                          avatarUrl === av.id ? 'ring-2 ring-accent ring-offset-2 ring-offset-surface' : 'opacity-85 hover:opacity-100',
-                        )}
-                        title={av.label}
+                        onClick={() => setAvatarModalOpen(true)}
+                        className="text-xs font-semibold text-accent hover:underline cursor-pointer"
                       >
-                        {av.emoji}
+                        Xem đầy đủ →
                       </button>
-                    ))}
+                    </div>
+                    <div className="flex gap-2 overflow-x-auto pb-1">
+                      {RANDOM_AVATARS.map((av) => {
+                        const isSelected = (avatarUrl || user?.avatarUrl) === av.url;
+                        return (
+                          <button
+                            key={av.url}
+                            type="button"
+                            onClick={() => setAvatarUrl(av.url)}
+                            title={`${av.label} (Nhấn Lưu hồ sơ để áp dụng)`}
+                            className={cn(
+                              'relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border-2 transition cursor-pointer',
+                              isSelected
+                                ? 'border-accent ring-2 ring-accent/30 scale-105'
+                                : 'border-border opacity-85 hover:opacity-100 hover:border-accent/50',
+                            )}
+                          >
+                            <img src={av.url} alt={av.label} className="h-full w-full object-cover" />
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -200,6 +277,7 @@ export function SettingsPage() {
                   try {
                     const updated = await api.users.updateProfile({ displayName, avatarUrl, bio, timezone });
                     setUser(updated);
+                    void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.summary });
                     pushToast({ title: 'Đã cập nhật hồ sơ!', variant: 'success' });
                   } finally {
                     setSaving(false);
@@ -510,21 +588,72 @@ export function SettingsPage() {
 
           {tab === 'quote' && (
             <>
-              <h2 className="font-heading text-lg font-bold">Câu Quote truyền cảm hứng</h2>
-              <p className="text-xs text-text-muted">Hiển thị ngay dưới lời chào ở Dashboard của bạn.</p>
-              <Input value={quote} onChange={(e) => setQuote(e.target.value)} maxLength={180} />
-              <div className="flex flex-wrap gap-2">
-                {PRESET_QUOTES.map((q) => (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-heading text-lg font-bold">Câu Quote truyền cảm hứng ({INSPIRED_QUOTES.length} câu mẫu)</h2>
+                  <p className="text-xs text-text-muted">
+                    Ghim câu châm ngôn yêu thích hoặc để Dashboard tự hiển thị ngẫu nhiên mỗi phiên học.
+                  </p>
+                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setQuote(pickRandomQuote().en)}
+                >
+                  <Dices className="h-3.5 w-3.5" /> Lấy ngẫu nhiên
+                </Button>
+              </div>
+
+              <Input
+                value={quote}
+                onChange={(e) => setQuote(e.target.value)}
+                maxLength={180}
+                placeholder="Nhập câu quote yêu thích của bạn..."
+              />
+
+              <div className="flex flex-wrap gap-1.5">
+                {(['ALL', 'Thói quen', 'Ngôn ngữ', 'Bền bỉ', 'Tư duy'] as const).map((tag) => (
                   <button
-                    key={q}
+                    key={tag}
                     type="button"
-                    onClick={() => setQuote(q)}
-                    className="rounded-full border border-border bg-bg-subtle px-3 py-1 text-xs text-text-muted hover:border-accent hover:text-text cursor-pointer"
+                    onClick={() => setQuoteTagFilter(tag)}
+                    className={cn(
+                      'rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer',
+                      quoteTagFilter === tag
+                        ? 'bg-gradient-primary text-on-accent shadow-xs'
+                        : 'bg-bg-subtle text-text-muted hover:text-text',
+                    )}
                   >
-                    “{q}”
+                    {tag === 'ALL' ? `Tất cả (${INSPIRED_QUOTES.length})` : tag}
                   </button>
                 ))}
               </div>
+
+              <div className="grid max-h-80 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
+                {INSPIRED_QUOTES.filter((q) => quoteTagFilter === 'ALL' || q.tag === quoteTagFilter).map((q) => {
+                  const active = quote === q.en;
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      onClick={() => setQuote(q.en)}
+                      className={cn(
+                        'rounded-2xl border p-3 text-left transition cursor-pointer',
+                        active
+                          ? 'border-accent bg-accent-soft/45'
+                          : 'border-border bg-bg-subtle/45 hover:border-accent/50 hover:bg-surface',
+                      )}
+                    >
+                      <p className="text-xs font-bold italic text-text">“{q.en}”</p>
+                      <p className="mt-1 text-[11px] text-text-muted">{q.vi}</p>
+                      <p className="mt-1.5 text-[10px] font-semibold text-accent">
+                        — {q.author} • #{q.tag}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+
               <Button
                 variant="navy"
                 loading={saving}
@@ -533,6 +662,7 @@ export function SettingsPage() {
                   try {
                     const updated = await api.users.updateProfile({ quote });
                     setUser(updated);
+                    void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.summary });
                     pushToast({ title: 'Đã cập nhật Personal Quote!', variant: 'success' });
                   } finally {
                     setSaving(false);
@@ -545,6 +675,13 @@ export function SettingsPage() {
           )}
         </Card>
       </div>
+
+      <AvatarPickerModal
+        open={avatarModalOpen}
+        onClose={() => setAvatarModalOpen(false)}
+        currentAvatarUrl={avatarUrl || user?.avatarUrl}
+        onSaved={(nextUrl) => setAvatarUrl(nextUrl)}
+      />
 
       <Dialog
         open={deleteDialog}

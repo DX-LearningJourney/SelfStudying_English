@@ -84,9 +84,21 @@ const BADGES = [
   { key: 'challenge_champion', name: 'Challenge Champion', description: 'Thắng trận Thách đấu hợp lệ.', frameStyle: 'amber' },
 ];
 
+function detectActiveSchema(): string {
+  const raw = process.env.DATABASE_URL ?? process.env.DIRECT_URL ?? '';
+  try {
+    const url = new URL(raw);
+    return url.searchParams.get('schema') || 'public';
+  } catch {
+    const match = raw.match(/[?&]schema=([^&]+)/);
+    return match?.[1] ?? 'public';
+  }
+}
+
 async function main() {
   const rng = createRng(20261231);
-  console.log('🌱 Seeding Self-Studying database...');
+  const targetSchema = detectActiveSchema();
+  console.log(`🌱 Seeding Self-Studying database (PostgreSQL schema: "${targetSchema}")...`);
 
   // 1. Badges
   const badgeMap = new Map<string, string>();
@@ -316,15 +328,25 @@ async function main() {
 
   for (let uIdx = 0; uIdx < DEMO_USERS.length; uIdx++) {
     const u = DEMO_USERS[uIdx];
+    const defaultAvatar = `/random_avatar/avatar${(uIdx % 12) + 1}.jpg`;
+    const existingUser = await prisma.user.findUnique({
+      where: { email: u.email },
+      select: { avatarUrl: true },
+    });
     const user = await prisma.user.upsert({
       where: { email: u.email },
-      update: { displayName: u.displayName, role: u.role ?? 'USER', onboarded: true },
+      update: {
+        displayName: u.displayName,
+        role: u.role ?? 'USER',
+        onboarded: true,
+        ...(existingUser?.avatarUrl ? {} : { avatarUrl: defaultAvatar }),
+      },
       create: {
         email: u.email,
         provider: 'EMAIL',
         passwordHash,
         displayName: u.displayName,
-        avatarUrl: null,
+        avatarUrl: defaultAvatar,
         role: u.role ?? 'USER',
         onboarded: true,
         emailVerifiedAt: new Date(),

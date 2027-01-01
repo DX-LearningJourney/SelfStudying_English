@@ -819,7 +819,7 @@ export function WritingWorkspacePage() {
                     onClick={() => setSelfScores((p) => ({ ...p, [criterion]: lv }))}
                     className={`flex-1 rounded-lg border py-1 text-xs font-bold cursor-pointer ${
                       (selfScores[criterion] ?? 3) === lv
-                        ? 'border-accent bg-accent text-white'
+                        ? 'border-accent bg-accent-strong text-on-accent'
                         : 'border-border'
                     }`}
                   >

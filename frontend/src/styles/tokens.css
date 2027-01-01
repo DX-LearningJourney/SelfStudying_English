@@ -1,3 +1,8 @@
+/* =====================================================================
+   Self-Studying Design Tokens — v2 "Aurora Academy"
+   Navy học thuật (tin cậy) + Teal/Cyan Aurora (năng lượng)
+   + Gamification warm: Flame (streak) • Gold (XP) • Lime (success)
+   ===================================================================== */
 :root {
   /* Brand & Primary */
   --color-navy-950: #081124;
@@ -6,24 +11,36 @@
   --color-navy-700: #1E3A8A;
   --color-navy-600: #2548A8;
 
-  /* Accent (default: Ocean Teal + Lime) */
-  --color-accent: #0D9488;
+  /* Accent (default: Ocean Teal → Cyan Aurora) */
+  --color-accent: #0D9488;          /* decorative / icons / links */
   --color-accent-hover: #0F766E;
+  --color-accent-strong: #0F766E;   /* solid bg for white text (AA 5.4:1) */
+  --color-accent-2: #0E7490;        /* gradient partner */
   --color-accent-soft: #CCFBF1;
-  --color-accent-fg: #042F2E;
+  --color-accent-fg: #064E47;
+  --color-on-accent: #FFFFFF;
+
   --color-lime: #84CC16;
   --color-lime-bright: #A3E635;
   --color-lime-soft: #ECFCCB;
   --color-lime-fg: #365314;
 
+  /* Gamification (streak / XP / level) */
+  --color-flame: #F97316;
+  --color-flame-soft: #FFEDD5;
+  --color-flame-fg: #9A3412;
+  --color-xp: #F59E0B;
+  --color-xp-soft: #FEF3C7;
+  --color-xp-fg: #92400E;
+
   /* Neutrals — Light Mode (Warm Paper default) */
-  --color-bg: #F8FAF7;
-  --color-bg-subtle: #F1F5F0;
+  --color-bg: #F7F9F6;
+  --color-bg-subtle: #EEF2EE;
   --color-surface: #FFFFFF;
   --color-surface-elevated: #FFFFFF;
-  --color-border: #E2E8F0;
+  --color-border: #E3E8EF;
   --color-border-strong: #CBD5E1;
-  --color-text: #0F172A;
+  --color-text: #0B1530;            /* navy-ink thay vì slate: sang & đậm hơn */
   --color-text-muted: #475569;
   --color-text-subtle: #64748B;
 
@@ -37,15 +54,26 @@
   --color-info: #0284C7;
   --color-info-soft: #E0F2FE;
 
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, var(--color-accent-strong) 0%, var(--color-accent-2) 100%);
+  --gradient-brand: linear-gradient(135deg, #0F1E3D 0%, #1E3A8A 52%, #0F766E 100%);
+  --gradient-flame: linear-gradient(135deg, #FBBF24 0%, #F97316 55%, #EF4444 100%);
+  --gradient-xp: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
+  --gradient-success: linear-gradient(90deg, #A3E635 0%, #22C55E 100%);
+  --gradient-text: linear-gradient(120deg, var(--color-accent-strong) 0%, var(--color-accent-2) 45%, #1E3A8A 100%);
+  --gradient-mesh:
+    radial-gradient(60rem 30rem at 100% -10%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 60%),
+    radial-gradient(40rem 24rem at -10% 110%, color-mix(in srgb, var(--color-lime-bright) 8%, transparent), transparent 60%);
+
   /* Activity Heatmap (5 levels) */
-  --heatmap-0: #E9EFEA;
+  --heatmap-0: #E6ECE8;
   --heatmap-1: #99F6E4;
   --heatmap-2: #2DD4BF;
   --heatmap-3: #0D9488;
   --heatmap-4: #115E59;
 
-  /* Typography */
-  --font-heading: "Manrope", system-ui, -apple-system, sans-serif;
+  /* Typography — Plus Jakarta Sans (headings, hỗ trợ tiếng Việt đầy đủ) + Inter (body) */
+  --font-heading: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
   --font-body: "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
@@ -56,11 +84,20 @@
   --radius-xl: 24px;
   --radius-pill: 9999px;
 
-  /* Soft Shadows */
-  --shadow-xs: 0 1px 2px rgba(15, 30, 61, 0.04);
-  --shadow-sm: 0 4px 12px rgba(15, 30, 61, 0.06);
-  --shadow-md: 0 10px 28px rgba(15, 30, 61, 0.10);
-  --shadow-focus: 0 0 0 3px rgba(20, 184, 166, 0.35);
+  /* Layered, navy-tinted shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 30, 61, 0.05);
+  --shadow-sm: 0 1px 2px rgba(15, 30, 61, 0.04), 0 4px 14px rgba(15, 30, 61, 0.06);
+  --shadow-md: 0 2px 6px rgba(15, 30, 61, 0.05), 0 14px 36px rgba(15, 30, 61, 0.10);
+  --shadow-lg: 0 24px 60px -12px rgba(15, 30, 61, 0.22);
+  --shadow-glow: 0 8px 22px -6px color-mix(in srgb, var(--color-accent) 60%, transparent);
+  --shadow-focus: 0 0 0 3px color-mix(in srgb, var(--color-accent) 35%, transparent);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
 
   /* Layout */
   --sidebar-width: 248px;
@@ -77,124 +114,165 @@
 }
 [data-theme="light"][data-bg="clean"] {
   --color-bg: #FFFFFF;
-  --color-bg-subtle: #F8FAFC;
+  --color-bg-subtle: #F4F6F9;
 }
 
-/* Dark theme */
+/* Dark theme — "Midnight Aurora" */
 [data-theme="dark"] {
-  --color-bg: #0B1220;
-  --color-bg-subtle: #111A2E;
-  --color-surface: #131F36;
-  --color-surface-elevated: #1A2945;
-  --color-border: #243554;
-  --color-border-strong: #33486E;
-  --color-text: #F1F5F9;
-  --color-text-muted: #CBD5E1;
-  --color-text-subtle: #94A3B8;
+  color-scheme: dark;
+  --color-bg: #070D1A;
+  --color-bg-subtle: #0D1628;
+  --color-surface: #101A2F;
+  --color-surface-elevated: #16233D;
+  --color-border: #1F2D4A;
+  --color-border-strong: #2E4166;
+  --color-text: #EEF2F8;
+  --color-text-muted: #C3CCDA;
+  --color-text-subtle: #8F9BB3;
 
   --color-accent: #2DD4BF;
-  --color-accent-hover: #14B8A6;
-  --color-accent-soft: rgba(20, 184, 166, 0.18);
+  --color-accent-hover: #5EEAD4;
+  --color-accent-strong: #2DD4BF;
+  --color-accent-2: #22D3EE;
+  --color-accent-soft: rgba(45, 212, 191, 0.14);
   --color-accent-fg: #5EEAD4;
+  --color-on-accent: #04201D;
+
   --color-lime: #A3E635;
-  --color-lime-soft: rgba(163, 230, 53, 0.16);
+  --color-lime-soft: rgba(163, 230, 53, 0.14);
   --color-lime-fg: #BEF264;
+
+  --color-flame: #FB923C;
+  --color-flame-soft: rgba(249, 115, 22, 0.16);
+  --color-flame-fg: #FDBA74;
+  --color-xp: #FBBF24;
+  --color-xp-soft: rgba(245, 158, 11, 0.16);
+  --color-xp-fg: #FCD34D;
 
   --color-success-soft: rgba(22, 163, 74, 0.2);
   --color-warning-soft: rgba(217, 119, 6, 0.2);
   --color-danger-soft: rgba(220, 38, 38, 0.2);
   --color-info-soft: rgba(2, 132, 199, 0.2);
 
-  --heatmap-0: #1B2A44;
+  --gradient-brand: linear-gradient(135deg, #0B1733 0%, #1E3A8A 55%, #0F766E 100%);
+  --gradient-text: linear-gradient(120deg, #5EEAD4 0%, #22D3EE 45%, #A5B4FC 100%);
+  --gradient-mesh:
+    radial-gradient(60rem 30rem at 100% -10%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 60%),
+    radial-gradient(40rem 24rem at -10% 110%, rgba(99, 102, 241, 0.10), transparent 60%);
+
+  --heatmap-0: #18253F;
   --heatmap-1: #115E59;
   --heatmap-2: #0F766E;
   --heatmap-3: #14B8A6;
   --heatmap-4: #A3E635;
 
-  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.40);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 28px 70px -12px rgba(0, 0, 0, 0.6);
 }
 
 [data-theme="dark"][data-bg="slate"] {
   --color-bg: #0F172A;
   --color-bg-subtle: #162033;
-  --color-surface: #1E293B;
+  --color-surface: #1A2437;
 }
 [data-theme="dark"][data-bg="clean"] {
-  --color-bg: #090D16;
-  --color-bg-subtle: #0F1624;
-  --color-surface: #131B2C;
+  --color-bg: #05080F;
+  --color-bg-subtle: #0C121E;
+  --color-surface: #111827;
 }
 
-/* 6 WCAG-checked Accent Palettes */
+/* 6 WCAG-checked Accent Palettes
+   accent-strong = nền đặc cho chữ --color-on-accent (AA ≥ 4.5:1) */
 [data-accent="navy"] {
   --color-accent: #1E40AF;
   --color-accent-hover: #1D4ED8;
+  --color-accent-strong: #1E40AF;
+  --color-accent-2: #4338CA;
   --color-accent-soft: #DBEAFE;
   --color-accent-fg: #1E3A8A;
-  --shadow-focus: 0 0 0 3px rgba(59, 130, 246, 0.35);
 }
 [data-theme="dark"][data-accent="navy"] {
   --color-accent: #60A5FA;
-  --color-accent-hover: #3B82F6;
-  --color-accent-soft: rgba(96, 165, 250, 0.18);
+  --color-accent-hover: #93C5FD;
+  --color-accent-strong: #60A5FA;
+  --color-accent-2: #818CF8;
+  --color-accent-soft: rgba(96, 165, 250, 0.16);
   --color-accent-fg: #93C5FD;
+  --color-on-accent: #0B1220;
 }
 
 [data-accent="emerald"] {
   --color-accent: #047857;
   --color-accent-hover: #065F46;
+  --color-accent-strong: #047857;
+  --color-accent-2: #0F766E;
   --color-accent-soft: #D1FAE5;
   --color-accent-fg: #064E3B;
-  --shadow-focus: 0 0 0 3px rgba(16, 185, 129, 0.35);
 }
 [data-theme="dark"][data-accent="emerald"] {
   --color-accent: #34D399;
-  --color-accent-hover: #10B981;
-  --color-accent-soft: rgba(52, 211, 153, 0.18);
+  --color-accent-hover: #6EE7B7;
+  --color-accent-strong: #34D399;
+  --color-accent-2: #2DD4BF;
+  --color-accent-soft: rgba(52, 211, 153, 0.16);
   --color-accent-fg: #6EE7B7;
+  --color-on-accent: #022C22;
 }
 
 [data-accent="indigo"] {
   --color-accent: #4338CA;
   --color-accent-hover: #3730A3;
+  --color-accent-strong: #4338CA;
+  --color-accent-2: #6D28D9;
   --color-accent-soft: #E0E7FF;
   --color-accent-fg: #312E81;
-  --shadow-focus: 0 0 0 3px rgba(99, 102, 241, 0.35);
 }
 [data-theme="dark"][data-accent="indigo"] {
   --color-accent: #818CF8;
-  --color-accent-hover: #6366F1;
-  --color-accent-soft: rgba(129, 140, 248, 0.18);
+  --color-accent-hover: #A5B4FC;
+  --color-accent-strong: #818CF8;
+  --color-accent-2: #A78BFA;
+  --color-accent-soft: rgba(129, 140, 248, 0.16);
   --color-accent-fg: #A5B4FC;
+  --color-on-accent: #0F0B2E;
 }
 
 [data-accent="amber"] {
   --color-accent: #B45309;
   --color-accent-hover: #92400E;
+  --color-accent-strong: #B45309;
+  --color-accent-2: #C2410C;
   --color-accent-soft: #FEF3C7;
   --color-accent-fg: #78350F;
-  --shadow-focus: 0 0 0 3px rgba(245, 158, 11, 0.35);
 }
 [data-theme="dark"][data-accent="amber"] {
   --color-accent: #FBBF24;
-  --color-accent-hover: #F59E0B;
-  --color-accent-soft: rgba(251, 191, 36, 0.18);
+  --color-accent-hover: #FDE68A;
+  --color-accent-strong: #FBBF24;
+  --color-accent-2: #FB923C;
+  --color-accent-soft: rgba(251, 191, 36, 0.16);
   --color-accent-fg: #FDE68A;
+  --color-on-accent: #2A1603;
 }
 
 [data-accent="rose"] {
   --color-accent: #BE123C;
   --color-accent-hover: #9F1239;
+  --color-accent-strong: #BE123C;
+  --color-accent-2: #BE185D;
   --color-accent-soft: #FFE4E6;
   --color-accent-fg: #881337;
-  --shadow-focus: 0 0 0 3px rgba(244, 63, 94, 0.35);
 }
 [data-theme="dark"][data-accent="rose"] {
   --color-accent: #FB7185;
-  --color-accent-hover: #F43F5E;
-  --color-accent-soft: rgba(251, 113, 133, 0.18);
+  --color-accent-hover: #FDA4AF;
+  --color-accent-strong: #FB7185;
+  --color-accent-2: #F472B6;
+  --color-accent-soft: rgba(251, 113, 133, 0.16);
   --color-accent-fg: #FDA4AF;
+  --color-on-accent: #2A0610;
 }
 
 /* Density */

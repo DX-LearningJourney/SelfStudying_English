@@ -80,12 +80,53 @@ export function levelTitle(level: number): string {
   return LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)];
 }
 
-export function parseAllowedOrigins(raw: string | undefined): string[] {
-  if (!raw) return ['http://localhost:5173'];
-  return raw
-    .split(',')
+export function resolvePublicBaseUrl(rawFrontendUrl?: string): string {
+  const explicit = rawFrontendUrl
+    ?.split(',')
     .map((s) => s.trim())
-    .filter(Boolean);
+    .find(Boolean);
+  if (explicit) return explicit.replace(/\/+$/, '');
+
+  const vercelHost =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_BRANCH_URL ||
+    process.env.VERCEL_URL;
+  if (vercelHost) return `https://${vercelHost}`;
+
+  return `http://localhost:${process.env.PORT ?? 3000}`;
+}
+
+export function parseAllowedOrigins(raw: string | undefined): string[] {
+  const origins = new Set<string>();
+
+  if (raw) {
+    for (const item of raw.split(',')) {
+      const trimmed = item.trim().replace(/\/+$/, '');
+      if (trimmed) origins.add(trimmed);
+    }
+  }
+
+  for (const host of [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]) {
+    if (host?.trim()) {
+      origins.add(`https://${host.trim()}`);
+    }
+  }
+
+  if (process.env.VERCEL_ENV !== 'production') {
+    origins.add('http://localhost:3000');
+    origins.add('http://localhost:5173');
+  }
+
+  if (origins.size === 0) {
+    origins.add('http://localhost:3000');
+    origins.add('http://localhost:5173');
+  }
+
+  return Array.from(origins);
 }
 
 export function parseSameSite(raw: string | undefined): 'lax' | 'strict' | 'none' {

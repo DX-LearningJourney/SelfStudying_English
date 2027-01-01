@@ -506,7 +506,7 @@ export function WordDetailPage() {
                   onClick={() => setAudioRate(r)}
                   className={cn(
                     'rounded-lg px-2 py-1 font-mono text-xs font-semibold cursor-pointer',
-                    audioRate === r ? 'bg-accent text-white' : 'bg-bg-subtle text-text-muted',
+                    audioRate === r ? 'bg-accent-strong text-on-accent' : 'bg-bg-subtle text-text-muted',
                   )}
                 >
                   {r}x

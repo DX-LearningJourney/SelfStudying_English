@@ -8,13 +8,19 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import type { CookieOptions } from 'express';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { levelTitle, parseSameSite } from '../../common/utils/date.util.js';
+import { levelTitle, parseSameSite, resolvePublicBaseUrl } from '../../common/utils/date.util.js';
 import type { RegisterDto, LoginDto } from './dto/auth.dto.js';
 
 export const REFRESH_COOKIE_NAME = 'refreshToken';
+export const RANDOM_AVATAR_COUNT = 12;
+
+export function pickRandomAvatar(): string {
+  const idx = randomInt(1, RANDOM_AVATAR_COUNT + 1);
+  return `/random_avatar/avatar${idx}.jpg`;
+}
 
 @Injectable()
 export class AuthService {
@@ -37,7 +43,10 @@ export class AuthService {
 
   getRefreshCookieOptions(): CookieOptions {
     const days = Number(this.config.get<string>('JWT_REFRESH_TTL_DAYS', '30'));
-    const secure = this.config.get<string>('COOKIE_SECURE', 'false') === 'true';
+    const rawSecure = this.config.get<string>('COOKIE_SECURE');
+    const isVercelHttps =
+      process.env.VERCEL_ENV === 'production' || process.env.VERCEL_ENV === 'preview';
+    const secure = rawSecure !== undefined ? rawSecure === 'true' : isVercelHttps;
     const sameSite = parseSameSite(this.config.get<string>('COOKIE_SAMESITE', 'lax'));
     return {
       httpOnly: true,
@@ -137,6 +146,7 @@ export class AuthService {
         provider: 'EMAIL',
         passwordHash,
         displayName: dto.displayName.trim(),
+        avatarUrl: pickRandomAvatar(),
         onboarded: false,
         profile: {
           create: { timezone, targetExam: 'IELTS', currentLevel: 'BEGINNER', totalXp: 0, level: 1 },
@@ -155,7 +165,7 @@ export class AuthService {
 
     const verifyToken = randomBytes(24).toString('base64url');
     this.verifyTokens.set(verifyToken, { userId: user.id, expiresAt: Date.now() + 24 * 3600 * 1000 });
-    const frontendUrl = this.config.get<string>('FRONTEND_URL', 'http://localhost:5173').split(',')[0];
+    const frontendUrl = resolvePublicBaseUrl(this.config.get<string>('FRONTEND_URL'));
     this.logger.log(`[DEV EMAIL VERIFY] ${email} -> ${frontendUrl}/verify-email?token=${verifyToken}`);
 
     const accessToken = await this.signAccessToken(user);
@@ -177,6 +187,13 @@ export class AuthService {
     const ok = await argon2.verify(user.passwordHash, dto.password);
     if (!ok) {
       throw new UnauthorizedException('Email hoặc mật khẩu không đúng.');
+    }
+
+    if (!user.avatarUrl) {
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { avatarUrl: pickRandomAvatar() },
+      });
     }
 
     const accessToken = await this.signAccessToken(user);
@@ -207,7 +224,7 @@ export class AuthService {
           provider: 'GOOGLE',
           providerId: profile.providerId,
           displayName: profile.displayName,
-          avatarUrl: profile.avatarUrl,
+          avatarUrl: profile.avatarUrl || pickRandomAvatar(),
           emailVerifiedAt: new Date(),
           onboarded: false,
           profile: { create: { timezone: tz, totalXp: 0, level: 1 } },
@@ -216,13 +233,13 @@ export class AuthService {
           streak: { create: {} },
         },
       });
-    } else if (!user.providerId) {
+    } else if (!user.providerId || !user.avatarUrl) {
       user = await this.prisma.user.update({
         where: { id: user.id },
         data: {
-          provider: 'GOOGLE',
-          providerId: profile.providerId,
-          avatarUrl: user.avatarUrl ?? profile.avatarUrl,
+          provider: user.providerId ? user.provider : 'GOOGLE',
+          providerId: user.providerId ?? profile.providerId,
+          avatarUrl: user.avatarUrl || profile.avatarUrl || pickRandomAvatar(),
           emailVerifiedAt: user.emailVerifiedAt ?? new Date(),
         },
       });
@@ -291,7 +308,7 @@ export class AuthService {
     if (user && !user.deletedAt) {
       const token = randomBytes(24).toString('base64url');
       this.resetTokens.set(token, { userId: user.id, expiresAt: Date.now() + 60 * 60 * 1000 });
-      const frontendUrl = this.config.get<string>('FRONTEND_URL', 'http://localhost:5173').split(',')[0];
+      const frontendUrl = resolvePublicBaseUrl(this.config.get<string>('FRONTEND_URL'));
       this.logger.log(`[DEV PASSWORD RESET] ${normalized} -> ${frontendUrl}/reset-password?token=${token}`);
     }
     return { message: 'Nếu email tồn tại, hướng dẫn đặt lại mật khẩu đã được gửi.' };

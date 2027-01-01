@@ -17,6 +17,7 @@ import { Throttle } from '@nestjs/throttler';
 import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { Public } from '../../common/decorators/auth.decorators.js';
+import { resolvePublicBaseUrl } from '../../common/utils/date.util.js';
 import { AuthService, REFRESH_COOKIE_NAME } from './auth.service.js';
 import {
   ForgotPasswordDto,
@@ -100,8 +101,11 @@ export class AuthController {
       ipAddress: req.ip,
     });
     res.cookie(REFRESH_COOKIE_NAME, result.refreshToken, this.auth.getRefreshCookieOptions());
-    const frontendUrl = this.config.get<string>('FRONTEND_URL', 'http://localhost:5173').split(',')[0].trim();
-    return res.redirect(`${frontendUrl}/auth/callback`);
+    const rawFrontend = this.config.get<string>('FRONTEND_URL');
+    const redirectTarget = rawFrontend
+      ? `${resolvePublicBaseUrl(rawFrontend)}/auth/callback`
+      : '/auth/callback';
+    return res.redirect(redirectTarget);
   }
 
   @Public()

@@ -12,13 +12,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-accent text-white hover:bg-accent-hover shadow-xs disabled:opacity-55',
+    'bg-gradient-primary text-on-accent font-semibold shadow-glow hover:brightness-110 hover:shadow-[0_10px_28px_-6px_color-mix(in_srgb,var(--color-accent)_70%,transparent)] disabled:opacity-55 disabled:shadow-none',
   navy:
-    'bg-navy-900 text-white hover:bg-navy-800 dark:bg-accent dark:text-navy-950 shadow-xs disabled:opacity-55',
+    'bg-navy-900 text-white font-semibold hover:bg-navy-800 shadow-sm dark:bg-gradient-primary dark:text-on-accent disabled:opacity-55',
   secondary:
-    'bg-accent-soft text-accent-fg hover:opacity-90 disabled:opacity-55',
+    'bg-accent-soft text-accent-fg hover:bg-[color-mix(in_srgb,var(--color-accent)_22%,transparent)] disabled:opacity-55',
   outline:
-    'border border-border-strong bg-surface text-text hover:bg-bg-subtle disabled:opacity-55',
+    'border border-border-strong bg-surface text-text shadow-xs hover:border-accent/50 hover:bg-bg-subtle disabled:opacity-55',
   ghost:
     'bg-transparent text-text-muted hover:bg-bg-subtle hover:text-text disabled:opacity-55',
   danger:
@@ -39,7 +39,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       type={type}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex items-center justify-center font-medium transition-all duration-150 cursor-pointer disabled:cursor-not-allowed select-none',
+        'inline-flex items-center justify-center font-medium transition-all duration-200 ease-[var(--ease-out)] cursor-pointer disabled:cursor-not-allowed select-none active:scale-[0.97] disabled:active:scale-100',
         variantClasses[variant],
         sizeClasses[size],
         className,
@@ -55,11 +55,17 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = 'Button';
 
-export function Card({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function Card({
+  className,
+  children,
+  interactive = false,
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { interactive?: boolean }) {
   return (
     <div
       className={cn(
-        'rounded-2xl border border-border bg-surface p-[var(--card-pad)] shadow-[var(--shadow-xs)] transition-colors',
+        'rounded-2xl border border-border bg-surface p-[var(--card-pad)] shadow-sm transition-colors',
+        interactive && 'card-hover cursor-pointer',
         className,
       )}
       {...props}
@@ -75,12 +81,14 @@ export function Badge({
   children,
   ...props
 }: HTMLAttributes<HTMLSpanElement> & {
-  tone?: 'neutral' | 'accent' | 'lime' | 'success' | 'warning' | 'danger' | 'info' | 'navy';
+  tone?: 'neutral' | 'accent' | 'lime' | 'flame' | 'xp' | 'success' | 'warning' | 'danger' | 'info' | 'navy';
 }) {
   const tones: Record<string, string> = {
     neutral: 'bg-bg-subtle text-text-muted border-border',
     accent: 'bg-accent-soft text-accent-fg border-transparent',
     lime: 'bg-lime-soft text-lime-fg border-transparent',
+    flame: 'bg-flame-soft text-flame-fg border-transparent',
+    xp: 'bg-xp-soft text-xp-fg border-transparent',
     success: 'bg-success-soft text-success border-transparent',
     warning: 'bg-warning-soft text-warning border-transparent',
     danger: 'bg-danger-soft text-danger border-transparent',
@@ -106,7 +114,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
     <input
       ref={ref}
       className={cn(
-        'h-10 w-full rounded-xl border border-border-strong bg-surface px-3.5 text-sm text-text placeholder:text-text-subtle transition focus:border-accent disabled:opacity-60',
+        'h-10 w-full rounded-xl border border-border-strong bg-surface px-3.5 text-sm text-text placeholder:text-text-subtle transition duration-200 hover:border-accent/40 focus:border-accent focus:shadow-[var(--shadow-focus)] disabled:opacity-60',
         className,
       )}
       {...props}
@@ -120,7 +128,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
     <select
       ref={ref}
       className={cn(
-        'h-10 rounded-xl border border-border-strong bg-surface px-3 text-sm text-text transition focus:border-accent disabled:opacity-60',
+        'h-10 rounded-xl border border-border-strong bg-surface px-3 text-sm text-text transition duration-200 hover:border-accent/40 focus:border-accent focus:shadow-[var(--shadow-focus)] disabled:opacity-60',
         className,
       )}
       {...props}
@@ -152,10 +160,14 @@ export function Progress({
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
-      className={cn('h-2.5 w-full overflow-hidden rounded-full bg-bg-subtle', className)}
+      className={cn('h-2.5 w-full overflow-hidden rounded-full bg-bg-subtle shadow-[inset_0_1px_2px_rgba(15,30,61,0.08)]', className)}
     >
       <div
-        className={cn('h-full rounded-full bg-accent transition-all duration-300', barClassName)}
+        className={cn(
+          'h-full rounded-full transition-[width] duration-700 ease-[var(--ease-out)]',
+          pct > 0 && pct < 100 && 'progress-shine',
+          barClassName ?? 'bg-gradient-primary',
+        )}
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -182,13 +194,13 @@ export function Switch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50',
-        checked ? 'bg-accent' : 'bg-border-strong',
+        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 disabled:opacity-50',
+        checked ? 'bg-gradient-primary' : 'bg-border-strong',
       )}
     >
       <span
         className={cn(
-          'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
+          'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-300 ease-[var(--ease-spring)]',
           checked ? 'translate-x-6' : 'translate-x-1',
         )}
       />
@@ -197,7 +209,7 @@ export function Switch({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-xl bg-bg-subtle', className)} aria-hidden="true" />;
+  return <div className={cn('skeleton-shimmer rounded-xl bg-bg-subtle', className)} aria-hidden="true" />;
 }
 
 export function Tabs<T extends string>({
@@ -214,7 +226,7 @@ export function Tabs<T extends string>({
   return (
     <div
       role="tablist"
-      className={cn('inline-flex flex-wrap items-center gap-1 rounded-xl bg-bg-subtle p-1', className)}
+      className={cn('inline-flex flex-wrap items-center gap-1 rounded-xl border border-border/60 bg-bg-subtle p-1', className)}
     >
       {tabs.map((t) => {
         const active = t.value === value;
@@ -227,9 +239,9 @@ export function Tabs<T extends string>({
             disabled={t.disabled}
             onClick={() => onChange(t.value)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
               active
-                ? 'bg-surface text-text shadow-xs'
+                ? 'bg-surface text-text font-semibold shadow-sm'
                 : 'text-text-muted hover:text-text',
             )}
           >

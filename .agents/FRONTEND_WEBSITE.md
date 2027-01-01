@@ -5,7 +5,7 @@
 > - **Sản phẩm:** Self-Studying — *"Learn a little. Improve every day."* / *"Mỗi ngày một bước tiến – chinh phục tiếng Anh theo mục tiêu của bạn."*
 > - **Nguồn đặc tả:** `self-study/.agents/document.docx` (Đề án ý tưởng v1.0, 31/12/2026)
 > - **Vị trí source code:** `/Users/dxanoynomus/Desktop/SelfStudy_English/self-study/`
-> - **Cập nhật lần cuối:** 2026-12-31
+> - **Cập nhật lần cuối:** 2027-01-01 (Design System v2 "Aurora Academy")
 > - **Trạng thái hiện tại:** **Implemented & Build Verified (MVP Full-Stack)** — toàn bộ pages, layouts, stores, API client, Socket.IO `/challenge` và build `tsc -b && vite build` đã hoàn tất.
 > - **Ghi chú điều chỉnh thực tế so với đề án ban đầu:**
 >   - **Không dùng MSW:** Frontend kết nối trực tiếp Backend NestJS/PostgreSQL thật qua Vite proxy (`/api` & `/socket.io`).
@@ -20,7 +20,7 @@
 ## TL;DR cho Agents
 
 1. **Giữ nguyên scaffold Vite 8 + React 19 + TypeScript** đang có trong `self-study/` (KHÔNG chuyển sang Next.js dù đề án gợi ý Next.js; lý do: repo đã khởi tạo SPA, landing page xử lý SEO bằng prerender/meta tags & Open Graph).
-2. **Design System:** Phong cách học thuật nhưng hiện đại, hơi hướng game hóa tinh tế. Primary Deep Navy (`#0F1E3D` / `#1E3A8A`), Accent Teal (`#14B8A6`) + Lime (`#A3E635` cho streak/success), nền Light Off-white (`#F8FAF7`), nền Dark Charcoal-Navy (`#0B1220`). Font: **Manrope** (headings) + **Inter** (body), subset tiếng Việt đầy đủ.
+2. **Design System:** Phong cách học thuật nhưng hiện đại, hơi hướng game hóa tinh tế. v2 *Aurora Academy*: Navy học thuật (`#0F1E3D` / `#1E3A8A`) + Aurora gradient Teal→Cyan (`#0F766E → #0E7490`) cho hành động chính; gamification ấm: Flame `#F97316` (streak), Gold `#F59E0B` (XP), Lime `#A3E635` (success). Nền Light Warm Paper (`#F7F9F6`) + mesh gradient, Dark Midnight (`#070D1A`). Font: **Plus Jakarta Sans** (headings) + **Inter** (body), subset tiếng Việt đầy đủ. Chữ trên nền accent luôn dùng `text-on-accent`.
 3. **Tách biệt data layer khỏi UI:** Dùng **MSW (Mock Service Worker)** + JSON seed để mô phỏng REST API `/api/v1/*`. Khi backend `self-study-api` sẵn sàng, chỉ cần tắt `VITE_USE_MOCKS=false` mà không viết lại màn hình.
 4. **Quy tắc trung thực bắt buộc:**
    - Số liệu demo/mock phải gắn nhãn rõ `"Demo"` hoặc `"minh họa"` (không quảng bá như số liệu thật).
@@ -163,123 +163,40 @@ self-study/
 
 ## 3. Design System — "Self-Studying"
 
-### 3.1. Tinh thần thị giác (Visual Identity)
+### 3.1. Tinh thần thị giác — v2 "Aurora Academy" (cập nhật 2027-01-01)
 
-- **Từ khóa cảm xúc:** Học thuật nhưng không khô khan • Sáng sủa, tập trung • Chuyển động gọn gàng • Có cảm giác tiến bộ mỗi ngày.
-- **Đặc trưng sáng tạo:**
-  - *Bề mặt ấm (Warm Paper Off-white)* `#F8FAF7` thay vì trắng gắt `#FFFFFF` giúp đọc từ vựng lâu không mỏi mắt.
-  - *Navy học thuật* `#0F1E3D` kết hợp *Teal năng lượng* `#14B8A6` làm chủ đạo; *Lime tươi* `#A3E635` chỉ dùng tiết chế cho Streak flame, Daily goal đạt 100% và micro-celebrations.
-  - Card bo góc mềm (`16px`), viền hairline `1px` sắc nét thay vì drop shadow nặng.
+- **Từ khóa cảm xúc:** Học thuật nhưng *sang* & *có năng lượng* • Sáng sủa, tập trung • Chuyển động mượt (spring nhẹ) • Mỗi hành động đều có phản hồi thị giác & cảm giác "được thưởng".
+- **3 lớp màu có vai trò rõ ràng:**
+  1. **Nền tảng tin cậy — Navy học thuật** `#0F1E3D → #1E3A8A`: hero dashboard, logo, văn bản (`--color-text: #0B1530` navy-ink thay cho slate).
+  2. **Năng lượng hành động — Aurora Teal → Cyan** (`--gradient-primary`: `#0F766E → #0E7490` light / `#2DD4BF → #22D3EE` dark): nút chính, progress, nav active, focus ring.
+  3. **Gamification ấm:** 🔥 **Flame** `#F97316` (streak – `--gradient-flame`), ⚡ **Gold XP** `#F59E0B` (XP/Level/Huy hiệu – `--gradient-xp`), ✅ **Lime** `#A3E635 → #22C55E` (đạt mục tiêu / thành công – `--gradient-success`).
+- **Bề mặt:** nền Warm Paper `#F7F9F6` + *mesh gradient* rất nhẹ (`--gradient-mesh`, `background-attachment: fixed`); card trắng bo `16px`, viền hairline + **shadow nhiều lớp tint navy** (không dùng shadow đen xám).
+- **Dark "Midnight Aurora":** nền `#070D1A`, surface `#101A2F`, elevated `#16233D`, viền `#1F2D4A`; mesh tint teal + indigo.
+- **Chữ trên nền accent:** luôn dùng `text-on-accent` (light = trắng, dark = navy rất đậm) trên `bg-accent-strong` / `bg-gradient-primary` — **không** dùng `bg-accent text-white` (teal `#0D9488` + trắng chỉ đạt 3.7:1, và fail nặng ở dark mode).
 
-### 3.2. CSS Design Tokens (`src/styles/tokens.css`)
+### 3.2. CSS Design Tokens (`src/styles/tokens.css` — nguồn sự thật)
 
-```css
-:root {
-  /* Brand & Primary */
-  --color-navy-950: #081124;
-  --color-navy-900: #0F1E3D;   /* Primary brand */
-  --color-navy-800: #162B54;
-  --color-navy-700: #1E3A8A;   /* Interactive primary */
-  --color-navy-600: #2548A8;
+> File `tokens.css` là nguồn chuẩn; bảng dưới là tóm tắt. Mọi token được map sang Tailwind qua `@theme inline` trong `index.css` (vd: `bg-accent-strong`, `text-on-accent`, `bg-flame-soft`, `text-xp-fg`, `shadow-glow`).
 
-  /* Accent (default: Teal + Lime) */
-  --color-accent: #14B8A6;
-  --color-accent-hover: #0D9488;
-  --color-accent-soft: #CCFBF1;
-  --color-accent-fg: #042F2E;
-  --color-lime: #A3E635;
-  --color-lime-soft: #ECFCCB;
-  --color-lime-fg: #365314;
+| Nhóm | Token chính | Light | Dark |
+|---|---|---|---|
+| Accent | `--color-accent` / `-strong` / `-2` | `#0D9488` / `#0F766E` / `#0E7490` | `#2DD4BF` / `#2DD4BF` / `#22D3EE` |
+| On-accent | `--color-on-accent` | `#FFFFFF` | `#04201D` |
+| Flame (streak) | `--color-flame` / `-soft` / `-fg` | `#F97316` / `#FFEDD5` / `#9A3412` | `#FB923C` / `rgba(249,115,22,.16)` / `#FDBA74` |
+| XP (gold) | `--color-xp` / `-soft` / `-fg` | `#F59E0B` / `#FEF3C7` / `#92400E` | `#FBBF24` / `rgba(245,158,11,.16)` / `#FCD34D` |
+| Nền | `--color-bg` / `-subtle` / `--color-surface` | `#F7F9F6` / `#EEF2EE` / `#FFFFFF` | `#070D1A` / `#0D1628` / `#101A2F` |
+| Chữ | `--color-text` / `-muted` / `-subtle` | `#0B1530` / `#475569` / `#64748B` | `#EEF2F8` / `#C3CCDA` / `#8F9BB3` |
+| Viền | `--color-border` / `-strong` | `#E3E8EF` / `#CBD5E1` | `#1F2D4A` / `#2E4166` |
 
-  /* Neutrals — Light Mode */
-  --color-bg: #F8FAF7;
-  --color-bg-subtle: #F1F5F0;
-  --color-surface: #FFFFFF;
-  --color-surface-elevated: #FFFFFF;
-  --color-border: #E2E8F0;
-  --color-border-strong: #CBD5E1;
-  --color-text: #0F172A;
-  --color-text-muted: #475569;
-  --color-text-subtle: #64748B;
+**Gradients:** `--gradient-primary`, `--gradient-brand` (navy → cobalt → teal, dùng cho hero), `--gradient-flame`, `--gradient-xp`, `--gradient-success`, `--gradient-text` (chữ gradient tiêu đề), `--gradient-mesh` (nền body).
 
-  /* Semantic */
-  --color-success: #16A34A;
-  --color-success-soft: #DCFCE7;
-  --color-warning: #D97706;
-  --color-warning-soft: #FEF3C7;
-  --color-danger: #DC2626;
-  --color-danger-soft: #FEE2E2;
-  --color-info: #0284C7;
-  --color-info-soft: #E0F2FE;
+**Shadows:** `--shadow-xs/sm/md/lg` (nhiều lớp, tint navy), `--shadow-glow` (hào quang theo accent cho nút chính/chip icon), `--shadow-focus` (tự theo accent qua `color-mix`).
 
-  /* Activity Heatmap (5 levels) */
-  --heatmap-0: #E9EFEA;
-  --heatmap-1: #99F6E4;
-  --heatmap-2: #2DD4BF;
-  --heatmap-3: #0D9488;
-  --heatmap-4: #115E59;
+**Motion tokens:** `--ease-out: cubic-bezier(0.22,1,0.36,1)`, `--ease-spring: cubic-bezier(0.34,1.56,0.64,1)`, `--dur-fast 150ms`, `--dur-base 220ms`, `--dur-slow 420ms`.
 
-  /* Typography */
-  --font-heading: "Manrope", system-ui, -apple-system, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace; /* IPA / room code / timer */
+**Utilities có sẵn (`index.css`):** `text-gradient`, `bg-gradient-primary|brand|flame|xp|success`, `glass` (topbar / bottom-nav mờ kính), `card-hover` (nhấc `-2px` + viền accent), `bg-dots` (texture hero), `animate-fade-up`, `stagger` (xuất hiện lần lượt 50ms), `animate-flame` (ngọn lửa streak), `skeleton-shimmer`, `progress-shine`. Tất cả tắt khi `prefers-reduced-motion: reduce`.
 
-  /* Spacing (4px base scale) */
-  --space-1: 4px;   --space-2: 8px;   --space-3: 12px;  --space-4: 16px;
-  --space-5: 20px;  --space-6: 24px;  --space-8: 32px;  --space-10: 40px;
-  --space-12: 48px; --space-16: 64px;
-
-  /* Radius */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-pill: 9999px;
-
-  /* Soft Shadows */
-  --shadow-xs: 0 1px 2px rgba(15, 30, 61, 0.04);
-  --shadow-sm: 0 4px 12px rgba(15, 30, 61, 0.06);
-  --shadow-md: 0 10px 28px rgba(15, 30, 61, 0.10);
-  --shadow-focus: 0 0 0 3px rgba(20, 184, 166, 0.35);
-
-  /* Layout & Z-index */
-  --sidebar-width: 248px;
-  --sidebar-compact: 72px;
-  --topbar-height: 64px;
-  --bottom-nav-height: 64px;
-  --z-base: 0;
-  --z-sticky: 20;
-  --z-sidebar: 30;
-  --z-modal: 50;
-  --z-toast: 60;
-}
-
-[data-theme="dark"] {
-  --color-bg: #0B1220;
-  --color-bg-subtle: #111A2E;
-  --color-surface: #131F36;
-  --color-surface-elevated: #1A2945;
-  --color-border: #243554;
-  --color-border-strong: #33486E;
-  --color-text: #F1F5F9;
-  --color-text-muted: #CBD5E1;
-  --color-text-subtle: #94A3B8;
-
-  --color-accent-soft: rgba(20, 184, 166, 0.18);
-  --color-accent-fg: #5EEAD4;
-  --color-lime-soft: rgba(163, 230, 53, 0.16);
-  --color-lime-fg: #BEF264;
-
-  --heatmap-0: #1B2A44;
-  --heatmap-1: #115E59;
-  --heatmap-2: #0F766E;
-  --heatmap-3: #14B8A6;
-  --heatmap-4: #A3E635;
-
-  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.40);
-}
-```
+> **Lưu ý Tailwind v4:** `dark:` variant được khai báo `@custom-variant dark` theo `[data-theme="dark"]` (không theo OS) — bắt buộc giữ để toggle Sáng/Tối trong app hoạt động đúng.
 
 ### 3.3. 6 Accent Palettes cho Settings (đã kiểm thử tương phản WCAG AA)
 
@@ -298,15 +215,15 @@ Giới hạn user chọn trong 6 palette kiểm định sẵn (không cho chọn
 
 ### 3.4. Typography Scale (Vietnamese-ready)
 
-Load từ Google Fonts (`Manrope:wght@600;700;800`, `Inter:wght@400;500;600;700`, `JetBrains+Mono:wght@500`). Đảm bảo `display=swap` và subset `vietnamese`.
+Load từ Google Fonts (`Plus+Jakarta+Sans:wght@500;600;700;800`, `Inter:wght@400;500;600;700`, `JetBrains+Mono:wght@500`). Đảm bảo `display=swap` và subset `vietnamese`.
 
 | Token | Font / Size / Line Height | Dùng cho |
 |---|---|---|
-| `display` | Manrope 800 • `clamp(2rem, 4vw, 3.25rem)` / `1.1` | Hero headline |
-| `h1` | Manrope 700 • `28px` / `1.25` | Tiêu đề trang |
-| `h2` | Manrope 700 • `22px` / `1.3` | Tiêu đề section |
-| `h3` | Manrope 600 • `18px` / `1.35` | Tiêu đề card |
-| `word` | Manrope 800 • `32px–40px` / `1.15` | Headword trên flashcard / word detail |
+| `display` | Plus Jakarta Sans 800 • `clamp(2rem, 4vw, 3.25rem)` / `1.1` | Hero headline |
+| `h1` | Plus Jakarta Sans 700 • `28px` / `1.25` | Tiêu đề trang |
+| `h2` | Plus Jakarta Sans 700 • `22px` / `1.3` | Tiêu đề section |
+| `h3` | Plus Jakarta Sans 600 • `18px` / `1.35` | Tiêu đề card |
+| `word` | Plus Jakarta Sans 800 • `32px–40px` / `1.15` | Headword trên flashcard / word detail |
 | `ipa` | JetBrains Mono 500 • `14px–16px` / `1.4` | Phiên âm `/səˈsteɪ.nə.bəl/`, room code, timer |
 | `body` | Inter 400 • `15px` / `1.6` | Nội dung đọc, passage |
 | `body-sm` | Inter 400 • `13.5px` / `1.5` | Mô tả phụ, metadata |
@@ -320,7 +237,9 @@ Load từ Google Fonts (`Manrope:wght@600;700;800`, `Inter:wght@400;500;600;700`
 - **Motion:**
   - Transition tiêu chuẩn: `150–220ms cubic-bezier(0.22, 1, 0.36, 1)`.
   - Flashcard flip: `320ms` 3D `rotateY(180deg)`.
-  - Hover card: translateY `-2px` + tăng border contrast.
+  - Hover card: translateY `-2px` + tăng border contrast (utility `card-hover`).
+  - Chuyển trang trong AppShell: `animate-fade-up` (420ms, key theo pathname); lưới KPI dùng `stagger`.
+  - Nút: `active:scale-[0.97]` (cảm giác bấm); Switch dùng `--ease-spring`; Skeleton dùng shimmer thay cho pulse.
   - Session complete / daily goal reached: confetti burst nhẹ (≤ 1.2s).
   - Bắt buộc bọc `<MotionConfig reducedMotion="user">` ở `providers.tsx`.
 
@@ -885,7 +804,7 @@ Phải khớp 100% với [BACKEND_WEBSITE.md](./BACKEND_WEBSITE.md):
 
 ### Phase 1 — UI Foundation
 - [ ] Cài Tailwind v4, React Router v7, Radix/shadcn, lucide-react, Recharts, TanStack Query, Zustand, RHF + Zod, Framer Motion, MSW.
-- [ ] Thiết lập `tokens.css` (Light/Dark + 6 accent palettes + typography Manrope/Inter tiếng Việt).
+- [ ] Thiết lập `tokens.css` (Light/Dark + 6 accent palettes + typography Plus Jakarta Sans/Inter tiếng Việt).
 - [ ] Hoàn thiện `PublicHeader/Footer`, `AppShell`, collapsible `Sidebar`, `MobileBottomNav`.
 - [ ] Xây Landing page (`/`) + Login/Register/Forgot Password + Onboarding 4 bước.
 

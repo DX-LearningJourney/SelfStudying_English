@@ -2,17 +2,18 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, type Profile } from 'passport-google-oauth20';
+import { resolvePublicBaseUrl } from '../../common/utils/date.util.js';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   constructor(config: ConfigService) {
+    const defaultBase = resolvePublicBaseUrl(config.get<string>('FRONTEND_URL'));
     super({
       clientID: config.getOrThrow<string>('GOOGLE_CLIENT_ID'),
       clientSecret: config.getOrThrow<string>('GOOGLE_CLIENT_SECRET'),
-      callbackURL: config.get<string>(
-        'GOOGLE_CALLBACK_URL',
-        'http://localhost:3000/api/v1/auth/google/callback',
-      ),
+      callbackURL:
+        config.get<string>('GOOGLE_CALLBACK_URL')?.trim() ||
+        `${defaultBase}/api/v1/auth/google/callback`,
       scope: ['openid', 'email', 'profile'],
     });
   }

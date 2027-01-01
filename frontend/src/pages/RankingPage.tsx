@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Crown, Flame, Trophy, Zap } from 'lucide-react';
 import { api } from '../lib/api/endpoints';
 import { queryKeys } from '../lib/api/queryKeys';
+import { getRankFromXp } from '../lib/avatars';
 import { formatNumber } from '../lib/format';
 import { Avatar, EmptyState, ErrorState } from '../components/shared/SharedComponents';
 import { Badge, Card, Skeleton, Tabs } from '../components/ui/primitives';
@@ -100,6 +101,8 @@ export function RankingPage() {
                       name={p.displayName}
                       avatarUrl={p.avatarUrl}
                       frame={p.frameBadge}
+                      xp={board === 'xp' ? p.xp : undefined}
+                      showRankBadge={board === 'xp'}
                       size={isFirst ? 'xl' : 'lg'}
                     />
                     <span
@@ -167,11 +170,17 @@ export function RankingPage() {
                             name={row.displayName}
                             avatarUrl={row.avatarUrl}
                             frame={row.frameBadge}
+                            xp={board === 'xp' ? row.xp : undefined}
                             size="sm"
                           />
                           <div>
                             <p className="font-semibold text-text">
                               {row.displayName}{' '}
+                              {board === 'xp' && (
+                                <span className="text-xs" title={`Hạng ${getRankFromXp(row.xp).name}`}>
+                                  {getRankFromXp(row.xp).icon}
+                                </span>
+                              )}
                               {row.isCurrentUser && (
                                 <Badge tone="accent" className="ml-1">Bạn</Badge>
                               )}

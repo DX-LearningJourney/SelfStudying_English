@@ -151,7 +151,7 @@ export interface CourseDetail {
 }
 
 export interface DashboardSummary {
-  user: { displayName: string; quote: string | null; targetExam: ExamType };
+  user: { displayName: string; avatarUrl?: string | null; quote: string | null; targetExam: ExamType };
   dailyGoal: {
     wordsCompleted: number;
     wordsTarget: number;

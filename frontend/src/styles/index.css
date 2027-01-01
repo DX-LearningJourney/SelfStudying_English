@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* `dark:` variant follows the app's data-theme (not OS preference) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme inline {
   --color-navy-950: var(--color-navy-950);
   --color-navy-900: var(--color-navy-900);
@@ -9,12 +12,21 @@
   --color-navy-600: var(--color-navy-600);
   --color-accent: var(--color-accent);
   --color-accent-hover: var(--color-accent-hover);
+  --color-accent-strong: var(--color-accent-strong);
+  --color-accent-2: var(--color-accent-2);
   --color-accent-soft: var(--color-accent-soft);
   --color-accent-fg: var(--color-accent-fg);
+  --color-on-accent: var(--color-on-accent);
   --color-lime: var(--color-lime);
   --color-lime-bright: var(--color-lime-bright);
   --color-lime-soft: var(--color-lime-soft);
   --color-lime-fg: var(--color-lime-fg);
+  --color-flame: var(--color-flame);
+  --color-flame-soft: var(--color-flame-soft);
+  --color-flame-fg: var(--color-flame-fg);
+  --color-xp: var(--color-xp);
+  --color-xp-soft: var(--color-xp-soft);
+  --color-xp-fg: var(--color-xp-fg);
   --color-bg: var(--color-bg);
   --color-bg-subtle: var(--color-bg-subtle);
   --color-surface: var(--color-surface);
@@ -35,6 +47,12 @@
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);
   --font-mono: var(--font-mono);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-glow: var(--shadow-glow);
+  --ease-out-soft: var(--ease-out);
 }
 
 @layer base {
@@ -44,19 +62,29 @@
     color: var(--color-text);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
+    font-feature-settings: "cv11", "ss01"; /* Inter: chữ số & chữ a/l dễ đọc hơn */
   }
 
   body {
     margin: 0;
     min-height: 100vh;
     background-color: var(--color-bg);
+    background-image: var(--gradient-mesh);
+    background-attachment: fixed;
     color: var(--color-text);
+    transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
   }
 
   h1, h2, h3, h4, .font-heading {
     font-family: var(--font-heading);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.022em;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 24%, transparent);
+    color: var(--color-text);
   }
 
   .tabular-nums {
@@ -67,18 +95,137 @@
     outline: none;
     box-shadow: var(--shadow-focus);
   }
+
+  /* Slim, theme-aware scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 9999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  *::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* ---------------------------------------------------------------------
+   Effects & surfaces
+   --------------------------------------------------------------------- */
+@utility text-gradient {
+  background-image: var(--gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-gradient-primary { background-image: var(--gradient-primary); }
+@utility bg-gradient-brand { background-image: var(--gradient-brand); }
+@utility bg-gradient-flame { background-image: var(--gradient-flame); }
+@utility bg-gradient-xp { background-image: var(--gradient-xp); }
+@utility bg-gradient-success { background-image: var(--gradient-success); }
+
+/* Glass surface for sticky bars / floating pills */
+@utility glass {
+  background-color: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  backdrop-filter: saturate(160%) blur(14px);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+}
+
+/* Lift-on-hover for interactive cards */
+@utility card-hover {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
+  }
+}
+
+/* Subtle dotted grid texture for hero sections */
+@utility bg-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-text) 9%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 /* 3D Flashcard utilities */
-.perspective-1000 {
-  perspective: 1000px;
+.perspective-1000 { perspective: 1000px; }
+.preserve-3d { transform-style: preserve-3d; }
+.backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rotate-y-180 { transform: rotateY(180deg); }
+
+/* ---------------------------------------------------------------------
+   Motion
+   --------------------------------------------------------------------- */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
 }
-.preserve-3d {
-  transform-style: preserve-3d;
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.backface-hidden {
-  backface-visibility: hidden;
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
 }
-.rotate-y-180 {
-  transform: rotateY(180deg);
+@keyframes progress-shine {
+  0% { transform: translateX(-100%); }
+  60%, 100% { transform: translateX(220%); }
+}
+@keyframes flame-flicker {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.08) rotate(-3deg); }
+  60% { transform: scale(0.96) rotate(2deg); }
+}
+
+.animate-float-y { animation: float-y 4.2s ease-in-out infinite; }
+.animate-fade-up { animation: fade-up var(--dur-slow) var(--ease-out) backwards; }
+.animate-flame { animation: flame-flicker 1.8s ease-in-out infinite; transform-origin: 50% 85%; }
+
+/* Stagger children entrance: add .stagger to a parent */
+.stagger > * { animation: fade-up var(--dur-slow) var(--ease-out) backwards; }
+.stagger > *:nth-child(2) { animation-delay: 50ms; }
+.stagger > *:nth-child(3) { animation-delay: 100ms; }
+.stagger > *:nth-child(4) { animation-delay: 150ms; }
+.stagger > *:nth-child(5) { animation-delay: 200ms; }
+.stagger > *:nth-child(6) { animation-delay: 250ms; }
+.stagger > *:nth-child(n+7) { animation-delay: 300ms; }
+
+/* Skeleton shimmer */
+.skeleton-shimmer { position: relative; overflow: hidden; }
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-surface) 65%, transparent), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+/* Progress bar shine sweep */
+.progress-shine { position: relative; overflow: hidden; }
+.progress-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: progress-shine 2.6s var(--ease-out) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-float-y,
+  .animate-fade-up,
+  .animate-flame,
+  .stagger > *,
+  .skeleton-shimmer::after,
+  .progress-shine::after {
+    animation: none !important;
+  }
+  .card-hover:hover { transform: none; }
 }

@@ -25,11 +25,44 @@ export function formatFullDate(date = new Date()): string {
   }).format(date);
 }
 
-export function getTimeGreeting(name: string): string {
+export interface TimeGreetingMeta {
+  greeting: string;
+  subtitle: string;
+  badge: string;
+}
+
+export function getTimeGreetingMeta(name: string): TimeGreetingMeta {
   const h = new Date().getHours();
-  if (h < 12) return `Chào buổi sáng, ${name}!`;
-  if (h < 18) return `Chào buổi chiều, ${name}!`;
-  return `Good evening, ${name}!`;
+  if (h >= 5 && h < 12) {
+    return {
+      greeting: `Chào buổi sáng, ${name}!`,
+      subtitle: 'Khởi động ngày mới nhẹ nhàng với 10 phút từ vựng nhé?',
+      badge: '🌅 Buổi sáng tràn năng lượng',
+    };
+  }
+  if (h >= 12 && h < 18) {
+    return {
+      greeting: `Chào buổi chiều, ${name}!`,
+      subtitle: 'Giờ nghỉ ngắn — ôn vài từ để nạp lại sự tập trung nào!',
+      badge: '☀️ Nhịp học buổi chiều',
+    };
+  }
+  if (h >= 18 && h < 23) {
+    return {
+      greeting: `Chào buổi tối, ${name}!`,
+      subtitle: 'Khép lại ngày hôm nay với phiên học 10 phút thật trọn vẹn nhé?',
+      badge: '🌙 Phiên tối tập trung',
+    };
+  }
+  return {
+    greeting: `Chào cú đêm chăm chỉ, ${name}!`,
+    subtitle: 'Ôn nhẹ vài từ đến hạn rồi nghỉ ngơi để não bộ ghi nhớ sâu hơn nhé!',
+    badge: '✨ Khung giờ yên tĩnh',
+  };
+}
+
+export function getTimeGreeting(name: string): string {
+  return getTimeGreetingMeta(name).greeting;
 }
 
 export const LEVEL_LABELS: Record<LevelType, string> = {
