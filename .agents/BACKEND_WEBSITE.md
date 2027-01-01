@@ -138,7 +138,7 @@ API_PREFIX=api/v1
 CORS_ORIGIN=http://localhost:5173
 APP_TIMEZONE_DEFAULT=Asia/Ho_Chi_Minh
 
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/selfstudy?schema=public
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/selfstudy?schema=SelftStudying
 REDIS_URL=redis://localhost:6379
 
 JWT_ACCESS_SECRET=change-me-access-secret-min-32-chars

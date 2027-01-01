@@ -351,10 +351,43 @@ export interface ChallengeRoom {
     displayName: string;
     avatarUrl: string | null;
     level: number;
+    characterId?: string;
     isReady: boolean;
     isHost: boolean;
     isBot?: boolean;
   }>;
+}
+
+export interface ChallengeLobbyPlayer {
+  userId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  level: number;
+  characterId: string;
+  status: 'LOBBY' | 'IN_ROOM' | 'IN_MATCH';
+  roomCode?: string;
+}
+
+export interface ChallengeOpenRoom {
+  roomCode: string;
+  mode: ChallengeMode;
+  difficulty: DifficultyLevel;
+  hostName: string;
+  playerCount: number;
+  maxPlayers: number;
+  questionCount: number;
+  timeLimitSeconds: number;
+}
+
+export interface ChallengeChatMessage {
+  id: string;
+  channel: string;
+  userId: string;
+  displayName: string;
+  characterId: string;
+  level: number;
+  text: string;
+  createdAt: string;
 }
 
 export interface ClientChallengeQuestion {

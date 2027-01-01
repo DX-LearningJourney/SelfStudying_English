@@ -1,9 +1,28 @@
 import { create } from 'zustand';
 import type {
+  ChallengeChatMessage,
+  ChallengeLobbyPlayer,
   ChallengeMatchResult,
+  ChallengeOpenRoom,
   ChallengeRoom,
   ClientChallengeQuestion,
 } from '../types/entities';
+
+export type PixelCharacterId = 'knight' | 'mage' | 'archer' | 'cyber' | 'alchemist' | 'cat';
+
+const HERO_STORAGE_KEY = 'selfstudy_pixel_hero';
+
+function loadSavedCharacter(): PixelCharacterId {
+  try {
+    const raw = localStorage.getItem(HERO_STORAGE_KEY);
+    if (raw === 'knight' || raw === 'mage' || raw === 'archer' || raw === 'cyber' || raw === 'alchemist' || raw === 'cat') {
+      return raw;
+    }
+  } catch {
+    // ignore storage restriction
+  }
+  return 'knight';
+}
 
 export interface RevealPayload {
   questionId: string;
@@ -23,6 +42,7 @@ export interface ScoreboardRow {
   userId: string;
   displayName: string;
   avatarUrl: string | null;
+  characterId?: string;
   isBot: boolean;
   score: number;
   correctCount: number;
@@ -31,6 +51,12 @@ export interface ScoreboardRow {
 }
 
 interface ChallengeState {
+  selectedCharacter: PixelCharacterId;
+  socketConnected: boolean;
+  onlinePlayers: ChallengeLobbyPlayer[];
+  openRooms: ChallengeOpenRoom[];
+  lobbyMessages: ChallengeChatMessage[];
+  roomMessages: Record<string, ChallengeChatMessage[]>;
   inQueue: boolean;
   room: ChallengeRoom | null;
   activeMatchId: string | null;
@@ -41,6 +67,11 @@ interface ChallengeState {
   reveal: RevealPayload | null;
   scoreboard: ScoreboardRow[];
   finalResult: ChallengeMatchResult | null;
+  setSelectedCharacter: (id: PixelCharacterId) => void;
+  setSocketConnected: (connected: boolean) => void;
+  setLobbyState: (payload: { onlinePlayers: ChallengeLobbyPlayer[]; openRooms: ChallengeOpenRoom[] }) => void;
+  setChatHistory: (channel: string, messages: ChallengeChatMessage[]) => void;
+  pushChatMessage: (msg: ChallengeChatMessage) => void;
   setQueue: (inQueue: boolean) => void;
   setRoom: (room: ChallengeRoom | null) => void;
   setMatchFound: (payload: { matchId: string; roomCode: string; isSolo: boolean }) => void;
@@ -54,6 +85,12 @@ interface ChallengeState {
 }
 
 export const useChallengeStore = create<ChallengeState>((set) => ({
+  selectedCharacter: loadSavedCharacter(),
+  socketConnected: false,
+  onlinePlayers: [],
+  openRooms: [],
+  lobbyMessages: [],
+  roomMessages: {},
   inQueue: false,
   room: null,
   activeMatchId: null,
@@ -64,6 +101,33 @@ export const useChallengeStore = create<ChallengeState>((set) => ({
   reveal: null,
   scoreboard: [],
   finalResult: null,
+  setSelectedCharacter: (id) => {
+    try {
+      localStorage.setItem(HERO_STORAGE_KEY, id);
+    } catch {
+      // ignore
+    }
+    set({ selectedCharacter: id });
+  },
+  setSocketConnected: (socketConnected) => set({ socketConnected }),
+  setLobbyState: ({ onlinePlayers, openRooms }) => set({ onlinePlayers, openRooms }),
+  setChatHistory: (channel, messages) =>
+    set((s) =>
+      channel === 'lobby'
+        ? { lobbyMessages: messages }
+        : { roomMessages: { ...s.roomMessages, [channel.toUpperCase()]: messages } },
+    ),
+  pushChatMessage: (msg) =>
+    set((s) => {
+      if (msg.channel === 'lobby') {
+        if (s.lobbyMessages.some((m) => m.id === msg.id)) return s;
+        return { lobbyMessages: [...s.lobbyMessages.slice(-39), msg] };
+      }
+      const key = msg.channel.toUpperCase();
+      const prev = s.roomMessages[key] ?? [];
+      if (prev.some((m) => m.id === msg.id)) return s;
+      return { roomMessages: { ...s.roomMessages, [key]: [...prev.slice(-39), msg] } };
+    }),
   setQueue: (inQueue) => set({ inQueue }),
   setRoom: (room) => set({ room }),
   setMatchFound: ({ matchId, isSolo }) =>

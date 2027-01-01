@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQuery } from '@tanstack/react-query';
-import { Eye, EyeOff, Flame, Sparkles } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { api } from '../lib/api/endpoints';
 import { API_BASE, ApiError, refreshAccessToken } from '../lib/api/client';
 import { queryKeys } from '../lib/api/queryKeys';
@@ -52,27 +52,6 @@ function AuthSplitLayout({ children }: { children: ReactNode }) {
               </span>
             </div>
           </Link>
-        </div>
-
-        {/* Bottom Frosted Glass Inspiration Card */}
-        <div className="relative z-10 space-y-5 rounded-3xl border border-white/15 bg-navy-950/55 p-6 shadow-lg backdrop-blur-md">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-300/25 bg-teal-400/15 px-3 py-1 text-xs font-semibold text-teal-200">
-            <Sparkles className="h-3.5 w-3.5" /> Learn a little. Improve every day.
-          </span>
-          <h2 className="font-heading text-2xl font-extrabold leading-snug text-white xl:text-[28px]">
-            Mỗi ngày một bước tiến — chinh phục tiếng Anh theo mục tiêu của bạn.
-          </h2>
-          <p className="text-sm leading-relaxed text-slate-200/90">
-            “Small daily progress beats occasional perfection.” — Chỉ 10 phút chủ động nhớ lại mỗi ngày
-            giúp vốn từ IELTS & TOEIC đi vào trí nhớ dài hạn.
-          </p>
-          <div className="inline-flex items-center gap-3 rounded-2xl border border-white/12 bg-white/10 px-4 py-3 backdrop-blur-xs">
-            <Flame className="h-6 w-6 shrink-0 fill-[#FDBA74] text-[#FB923C]" />
-            <div>
-              <p className="text-xs text-slate-200/85">Mục tiêu gợi ý hôm nay</p>
-              <p className="text-sm font-bold text-white">10 từ mới + 8 từ đến hạn ôn tập</p>
-            </div>
-          </div>
         </div>
 
         <p className="relative z-10 text-xs text-slate-300/80">
@@ -501,6 +480,7 @@ export function AuthCallbackPage() {
 
         const sbAccessToken = hashParams.get('access_token');
         if (sbAccessToken) {
+          window.history.replaceState(null, '', '/auth/callback');
           const res = await api.auth.supabaseExchange(sbAccessToken);
           setSession(res.accessToken, res.user);
           hydrateTheme(res.user.settings);

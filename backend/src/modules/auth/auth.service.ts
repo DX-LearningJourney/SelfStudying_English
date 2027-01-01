@@ -66,9 +66,7 @@ export class AuthService {
     mode: 'direct' | 'supabase' | null;
     supabaseAuthorizeUrl: string | null;
   } {
-    if (this.isDirectGoogleEnabled()) {
-      return { googleEnabled: true, mode: 'direct', supabaseAuthorizeUrl: null };
-    }
+    // Prioritize Supabase Google Auth when SUPABASE_ANON_KEY is configured
     const sbUrl = this.resolveSupabaseUrl();
     if (sbUrl && this.config.get<string>('SUPABASE_ANON_KEY')?.trim()) {
       return {
@@ -76,6 +74,9 @@ export class AuthService {
         mode: 'supabase',
         supabaseAuthorizeUrl: `${sbUrl}/auth/v1/authorize?provider=google`,
       };
+    }
+    if (this.isDirectGoogleEnabled()) {
+      return { googleEnabled: true, mode: 'direct', supabaseAuthorizeUrl: null };
     }
     return { googleEnabled: false, mode: null, supabaseAuthorizeUrl: null };
   }

@@ -87,8 +87,8 @@ Kiến trúc production phù hợp nhất:
 ### A. Supabase
 1. Tạo project mới trên Supabase.
 2. Lấy 2 connection strings:
-   - **`DATABASE_URL`** (Transaction Pooler, port `6543`): `postgresql://postgres.[ref]:[pw]@aws-0-[region].pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1`
-   - **`DIRECT_URL`** (Direct connection, port `5432`): `postgresql://postgres.[ref]:[pw]@db.[ref].supabase.co:5432/postgres`
+   - **`DATABASE_URL`** (Transaction Pooler, port `6543`): `postgresql://postgres.[ref]:[pw]@aws-0-[region].pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1&schema=SelftStudying`
+   - **`DIRECT_URL`** (Direct connection, port `5432`): `postgresql://postgres.[ref]:[pw]@db.[ref].supabase.co:5432/postgres?schema=SelftStudying`
 3. Chạy seed một lần từ máy local (với 2 biến env trỏ tới Supabase):
    ```bash
    cd backend

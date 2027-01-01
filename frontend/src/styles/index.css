@@ -217,11 +217,81 @@
   animation: progress-shine 2.6s var(--ease-out) infinite;
 }
 
+/* ---------------------------------------------------------------------
+   Pixel-Art Knowledge Arena Utilities (16-bit RPG Aesthetic)
+   --------------------------------------------------------------------- */
+.font-pixel {
+  font-family: "Silkscreen", "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.02em;
+}
+
+.pixel-panel {
+  border: 3px solid color-mix(in srgb, var(--color-navy-900) 85%, var(--color-border-strong));
+  border-radius: 6px;
+  box-shadow: 4px 4px 0px color-mix(in srgb, var(--color-navy-950) 35%, transparent);
+}
+
+[data-theme="dark"] .pixel-panel {
+  border-color: #3B527E;
+  box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.72);
+}
+
+.pixel-panel-accent {
+  border: 3px solid var(--color-accent-strong);
+  border-radius: 6px;
+  box-shadow: 4px 4px 0px color-mix(in srgb, var(--color-accent-strong) 45%, #081124);
+}
+
+.pixel-btn {
+  border: 3px solid #081124;
+  border-radius: 4px;
+  box-shadow:
+    inset -2px -2px 0px rgba(0, 0, 0, 0.22),
+    inset 2px 2px 0px rgba(255, 255, 255, 0.28),
+    3px 3px 0px #081124;
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2), filter 120ms ease;
+}
+
+.pixel-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow:
+    inset -1px -1px 0px rgba(0, 0, 0, 0.25),
+    inset 1px 1px 0px rgba(255, 255, 255, 0.2),
+    1px 1px 0px #081124;
+}
+
+.pixel-arena-floor {
+  background-color: #0B1426;
+  background-image:
+    linear-gradient(rgba(45, 212, 191, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 212, 191, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.pixel-sprite {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+@keyframes pixel-bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.animate-pixel-bob {
+  animation: pixel-bob 0.85s steps(2, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .animate-float-y,
   .animate-fade-up,
   .animate-flame,
+  .animate-pixel-bob,
   .stagger > *,
   .skeleton-shimmer::after,
   .progress-shine::after {

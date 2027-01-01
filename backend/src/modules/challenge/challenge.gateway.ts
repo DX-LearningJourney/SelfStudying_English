@@ -27,7 +27,10 @@ interface SocketUser {
   displayName: string;
   avatarUrl: string | null;
   level: number;
+  characterId: string;
 }
+
+const ALLOWED_CHARACTERS = new Set(['knight', 'mage', 'archer', 'cyber', 'alchemist', 'cat']);
 
 @WebSocketGateway({
   namespace: '/challenge',
@@ -72,12 +75,29 @@ export class ChallengeGateway implements OnGatewayConnection, OnGatewayDisconnec
         client.disconnect();
         return;
       }
+      const rawChar = (client.handshake.auth?.characterId as string | undefined) || 'knight';
+      const characterId = ALLOWED_CHARACTERS.has(rawChar) ? rawChar : 'knight';
+
       client.data.user = {
         id: user.id,
         displayName: user.displayName,
         avatarUrl: user.avatarUrl,
         level: user.profile?.level ?? 1,
+        characterId,
       } satisfies SocketUser;
+
+      await client.join('lobby');
+      this.challenge.lobbyPlayers.set(user.id, {
+        userId: user.id,
+        displayName: user.displayName,
+        avatarUrl: user.avatarUrl,
+        level: user.profile?.level ?? 1,
+        characterId,
+        status: 'LOBBY',
+        socketId: client.id,
+      });
+      client.emit('chat:history', { channel: 'lobby', messages: this.challenge.lobbyChat });
+      this.broadcastLobbyState();
     } catch {
       client.emit('challenge:error', { code: 'UNAUTHORIZED', message: 'Invalid token.' });
       client.disconnect();
@@ -87,8 +107,89 @@ export class ChallengeGateway implements OnGatewayConnection, OnGatewayDisconnec
   handleDisconnect(client: Socket) {
     const user = client.data.user as SocketUser | undefined;
     if (!user) return;
-    // Remove from queue
+    // Remove from queue & lobby presence
     this.removeFromQueue(user.id);
+    const cur = this.challenge.lobbyPlayers.get(user.id);
+    if (cur && cur.socketId === client.id) {
+      this.challenge.lobbyPlayers.delete(user.id);
+      this.broadcastLobbyState();
+    }
+  }
+
+  private broadcastLobbyState() {
+    const onlinePlayers = Array.from(this.challenge.lobbyPlayers.values()).map(
+      ({ socketId: _s, ...p }) => p,
+    );
+    const openRooms = this.challenge.getPublicOpenRooms();
+    this.server.to('lobby').emit('lobby:state', { onlinePlayers, openRooms });
+  }
+
+  @SubscribeMessage('lobby:join')
+  async handleLobbyJoin(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body?: { characterId?: string },
+  ) {
+    const user = client.data.user as SocketUser | undefined;
+    if (!user) return;
+    if (body?.characterId && ALLOWED_CHARACTERS.has(body.characterId)) {
+      user.characterId = body.characterId;
+    }
+    await client.join('lobby');
+    this.challenge.lobbyPlayers.set(user.id, {
+      userId: user.id,
+      displayName: user.displayName,
+      avatarUrl: user.avatarUrl,
+      level: user.level,
+      characterId: user.characterId,
+      status: 'LOBBY',
+      socketId: client.id,
+    });
+    client.emit('chat:history', { channel: 'lobby', messages: this.challenge.lobbyChat });
+    this.broadcastLobbyState();
+  }
+
+  @SubscribeMessage('character:select')
+  handleCharacterSelect(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { characterId: string; roomCode?: string },
+  ) {
+    const user = client.data.user as SocketUser | undefined;
+    if (!user || !ALLOWED_CHARACTERS.has(body?.characterId)) return;
+    user.characterId = body.characterId;
+    const lp = this.challenge.lobbyPlayers.get(user.id);
+    if (lp) lp.characterId = body.characterId;
+    if (body.roomCode) {
+      const room = this.challenge.getRoom(body.roomCode);
+      const rp = room?.players.find((p) => p.userId === user.id);
+      if (room && rp) {
+        rp.characterId = body.characterId;
+        this.server.to(room.roomCode).emit('room:state', this.sanitizeRoom(room));
+      }
+    }
+    this.broadcastLobbyState();
+  }
+
+  @SubscribeMessage('chat:send')
+  handleChatSend(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { channel?: string; text?: string },
+  ) {
+    const user = client.data.user as SocketUser | undefined;
+    const cleanText = (body?.text ?? '').trim().slice(0, 240);
+    if (!user || !cleanText) return;
+
+    const channel = body?.channel && body.channel !== 'lobby' ? body.channel.toUpperCase() : 'lobby';
+    const msg = this.challenge.appendChat(channel, {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      channel,
+      userId: user.id,
+      displayName: user.displayName,
+      characterId: user.characterId,
+      level: user.level,
+      text: cleanText,
+      createdAt: new Date().toISOString(),
+    });
+    this.server.to(channel).emit('chat:message', msg);
   }
 
   private removeFromQueue(userId: string) {
@@ -227,17 +328,44 @@ export class ChallengeGateway implements OnGatewayConnection, OnGatewayDisconnec
     if (!user) return;
     const room = await this.challenge.createRoom({ ...user, socketId: client.id }, body ?? {});
     await client.join(room.roomCode);
+    const lp = this.challenge.lobbyPlayers.get(user.id);
+    if (lp) {
+      lp.status = 'IN_ROOM';
+      lp.roomCode = room.roomCode;
+    }
     this.server.to(room.roomCode).emit('room:state', this.sanitizeRoom(room));
+    client.emit('chat:history', {
+      channel: room.roomCode,
+      messages: this.challenge.roomChats.get(room.roomCode) ?? [],
+    });
+    this.broadcastLobbyState();
   }
 
   @SubscribeMessage('room:join')
-  async handleRoomJoin(@ConnectedSocket() client: Socket, @MessageBody() body: { roomCode: string }) {
+  async handleRoomJoin(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() body: { roomCode: string; characterId?: string },
+  ) {
     const user = client.data.user as SocketUser | undefined;
     if (!user) return;
+    if (body?.characterId && ALLOWED_CHARACTERS.has(body.characterId)) {
+      user.characterId = body.characterId;
+    }
     try {
       const room = this.challenge.joinRoom(body.roomCode, { ...user, socketId: client.id });
       await client.join(room.roomCode);
+      const lp = this.challenge.lobbyPlayers.get(user.id);
+      if (lp) {
+        lp.status = 'IN_ROOM';
+        lp.roomCode = room.roomCode;
+        lp.characterId = user.characterId;
+      }
       this.server.to(room.roomCode).emit('room:state', this.sanitizeRoom(room));
+      client.emit('chat:history', {
+        channel: room.roomCode,
+        messages: this.challenge.roomChats.get(room.roomCode) ?? [],
+      });
+      this.broadcastLobbyState();
     } catch (err) {
       client.emit('challenge:error', { code: 'ROOM_ERROR', message: (err as Error).message });
     }

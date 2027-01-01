@@ -17,10 +17,32 @@ export interface LiveRoomPlayer {
   displayName: string;
   avatarUrl: string | null;
   level: number;
+  characterId?: string;
   isReady: boolean;
   isHost: boolean;
   isBot?: boolean;
   socketId?: string;
+}
+
+export interface ChatMessageItem {
+  id: string;
+  channel: 'lobby' | string;
+  userId: string;
+  displayName: string;
+  characterId: string;
+  level: number;
+  text: string;
+  createdAt: string;
+}
+
+export interface LobbyPlayerInfo {
+  userId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  level: number;
+  characterId: string;
+  status: 'LOBBY' | 'IN_ROOM' | 'IN_MATCH';
+  roomCode?: string;
 }
 
 export interface LiveRoom {
@@ -67,16 +89,50 @@ export class ChallengeService {
   private readonly logger = new Logger(ChallengeService.name);
   readonly rooms = new Map<string, LiveRoom>();
   readonly matches = new Map<string, ActiveMatchState>();
+  readonly lobbyPlayers = new Map<string, LobbyPlayerInfo & { socketId: string }>();
+  readonly lobbyChat: ChatMessageItem[] = [];
+  readonly roomChats = new Map<string, ChatMessageItem[]>();
   readonly queue: Array<{
     userId: string;
     displayName: string;
     level: number;
+    characterId?: string;
     socketId: string;
     mode: ChallengeMode;
     difficulty: DifficultyLevel;
     joinedAt: number;
     botOfferTimer?: ReturnType<typeof setTimeout>;
   }> = [];
+
+  appendChat(channel: 'lobby' | string, msg: ChatMessageItem): ChatMessageItem {
+    if (channel === 'lobby') {
+      this.lobbyChat.push(msg);
+      if (this.lobbyChat.length > 40) this.lobbyChat.shift();
+      return msg;
+    }
+    const code = channel.toUpperCase();
+    const arr = this.roomChats.get(code) ?? [];
+    arr.push(msg);
+    if (arr.length > 40) arr.shift();
+    this.roomChats.set(code, arr);
+    return msg;
+  }
+
+  getPublicOpenRooms() {
+    return Array.from(this.rooms.values())
+      .filter((r) => r.status === 'WAITING' && !r.id.startsWith('q-'))
+      .map((r) => ({
+        roomCode: r.roomCode,
+        mode: r.mode,
+        difficulty: r.difficulty,
+        hostName: r.players.find((p) => p.isHost)?.displayName ?? 'Host',
+        playerCount: r.players.length,
+        maxPlayers: r.maxPlayers,
+        questionCount: r.questionCount,
+        timeLimitSeconds: r.timeLimitSeconds,
+      }))
+      .slice(0, 12);
+  }
 
   constructor(
     private readonly prisma: PrismaService,
@@ -88,7 +144,7 @@ export class ChallengeService {
   }
 
   async createRoom(
-    host: { id: string; displayName: string; level: number; avatarUrl?: string | null; socketId?: string },
+    host: { id: string; displayName: string; level: number; avatarUrl?: string | null; characterId?: string; socketId?: string },
     opts: {
       mode?: ChallengeMode;
       difficulty?: DifficultyLevel;
@@ -137,6 +193,7 @@ export class ChallengeService {
           displayName: host.displayName,
           avatarUrl: host.avatarUrl ?? null,
           level: host.level,
+          characterId: host.characterId ?? 'knight',
           isReady: true,
           isHost: true,
           socketId: host.socketId,
@@ -154,13 +211,14 @@ export class ChallengeService {
 
   joinRoom(
     roomCode: string,
-    player: { id: string; displayName: string; level: number; avatarUrl?: string | null; socketId?: string },
+    player: { id: string; displayName: string; level: number; avatarUrl?: string | null; characterId?: string; socketId?: string },
   ): LiveRoom {
     const room = this.rooms.get(roomCode.toUpperCase());
     if (!room) throw new NotFoundException('Phòng không tồn tại hoặc đã đóng.');
     const existing = room.players.find((p) => p.userId === player.id);
     if (existing) {
       existing.socketId = player.socketId ?? existing.socketId;
+      if (player.characterId) existing.characterId = player.characterId;
       return room;
     }
     if (room.status !== 'WAITING') {
@@ -174,6 +232,7 @@ export class ChallengeService {
       displayName: player.displayName,
       avatarUrl: player.avatarUrl ?? null,
       level: player.level,
+      characterId: player.characterId ?? 'knight',
       isReady: false,
       isHost: false,
       socketId: player.socketId,
@@ -239,6 +298,7 @@ export class ChallengeService {
         displayName: 'LexiBot',
         avatarUrl: null,
         level: players[0]?.level ?? 3,
+        characterId: 'lexibot',
         isReady: true,
         isHost: false,
         isBot: true,
@@ -329,6 +389,7 @@ export class ChallengeService {
           userId: p.userId,
           displayName: p.displayName,
           avatarUrl: p.avatarUrl,
+          characterId: p.characterId ?? (p.isBot ? 'lexibot' : 'knight'),
           isBot: Boolean(p.isBot),
           score: s.score,
           correctCount: s.correctCount,
