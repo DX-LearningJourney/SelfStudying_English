@@ -46,7 +46,7 @@ const NAV_ITEMS = [
   { to: '/app/practice', label: 'Học tập', icon: GraduationCap, badgeDue: false },
   { to: '/app/ranking', label: 'Xếp hạng', icon: Trophy, badgeDue: false },
   { to: '/app/challenge', label: 'Thách đấu', icon: Swords, badgeDue: false },
-  { to: '/app/settings/profile', label: 'Cài đặt', icon: Settings, badgeDue: false, matchPrefix: '/app/settings' },
+  { to: '/app/settings/goal', label: 'Cài đặt', icon: Settings, badgeDue: false, matchPrefix: '/app/settings' },
 ];
 
 export function AppShell() {
@@ -90,7 +90,6 @@ export function AppShell() {
 
   const dueCount = summaryQuery.data?.dueCount ?? 0;
   const xp = summaryQuery.data?.xp.total ?? user?.profile?.xp ?? 0;
-  const level = summaryQuery.data?.xp.level ?? user?.profile?.level ?? 1;
   const streak = summaryQuery.data?.streak.current ?? user?.streak?.currentStreak ?? 0;
   const rank = getRankFromXp(xp);
   const unreadCount = notifRead ? 0 : (dueCount > 0 ? 2 : 1);
@@ -198,45 +197,6 @@ export function AppShell() {
             <span className={cn(collapsed ? 'hidden' : 'hidden lg:inline')}>Trợ giúp / Góp ý</span>
           </button>
         </nav>
-
-        {/* Pinned Profile Mini */}
-        {user && (
-          <div className="border-t border-border p-3">
-            <div
-              className={cn(
-                'flex items-center gap-2.5',
-                collapsed ? 'justify-center' : 'justify-center lg:justify-between',
-              )}
-            >
-              <Link
-                to="/app/settings/profile"
-                className="flex min-w-0 items-center gap-2.5 hover:opacity-90"
-              >
-                <Avatar name={user.displayName} avatarUrl={user.avatarUrl} xp={xp} size="sm" />
-                <div className={cn('min-w-0', collapsed ? 'hidden' : 'hidden lg:block')}>
-                  <p className="truncate text-sm font-semibold text-text">
-                    {user.displayName} <span title={`Hạng ${rank.name}`}>{rank.icon}</span>
-                  </p>
-                  <p className="text-xs text-text-subtle tabular-nums">
-                    Lv.{level} • {formatNumber(xp)} XP
-                  </p>
-                </div>
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                aria-label="Đăng xuất"
-                title="Đăng xuất"
-                className={cn(
-                  'rounded-lg p-1.5 text-text-subtle hover:bg-danger-soft hover:text-danger cursor-pointer',
-                  collapsed ? 'hidden' : 'hidden lg:inline-flex',
-                )}
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        )}
       </aside>
 
       {/* Main Content Area */}
@@ -411,24 +371,19 @@ export function AppShell() {
                 }
                 items={[
                   {
-                    label: 'Đổi Avatar (12 hình mẫu)',
-                    icon: <Sparkles className="h-4 w-4" />,
-                    onClick: () => setAvatarPickerOpen(true),
-                  },
-                  {
-                    label: 'Hồ sơ & Cài đặt',
+                    label: 'Trang cá nhân',
                     icon: <UserIcon className="h-4 w-4" />,
-                    onClick: () => navigate('/app/settings/profile'),
-                  },
-                  {
-                    label: 'Giao diện & Màu sắc',
-                    icon: <Settings className="h-4 w-4" />,
-                    onClick: () => navigate('/app/settings/appearance'),
+                    onClick: () => navigate('/app/profile'),
                   },
                   {
                     label: 'Trợ giúp & FAQ',
                     icon: <HelpCircle className="h-4 w-4" />,
                     onClick: () => setHelpModalOpen(true),
+                  },
+                  {
+                    label: 'Cài đặt',
+                    icon: <Settings className="h-4 w-4" />,
+                    onClick: () => navigate('/app/settings/goal'),
                   },
                   {
                     label: 'Đăng xuất',
@@ -520,7 +475,7 @@ export function AppShell() {
                 <Trophy className="h-4 w-4 text-accent" /> Xếp hạng
               </Link>
               <Link
-                to="/app/settings/profile"
+                to="/app/settings/goal"
                 onClick={() => setMobileDrawerOpen(false)}
                 className="flex items-center gap-2.5 rounded-xl border border-border p-3 text-sm font-medium"
               >

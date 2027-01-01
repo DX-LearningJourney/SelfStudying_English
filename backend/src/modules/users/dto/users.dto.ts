@@ -55,6 +55,60 @@ export class UpdateProfileDto {
   currentLevel?: LevelType;
 }
 
+export class UpdateSocialLinksDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  facebook?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  instagram?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  threads?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  x?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  linkedin?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  youtube?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  github?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  website?: string;
+}
+
+export class CreateProfilePostDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(1000)
+  content: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  mood?: string;
+}
+
 export class UpdateGoalDto {
   @IsOptional()
   @IsInt()

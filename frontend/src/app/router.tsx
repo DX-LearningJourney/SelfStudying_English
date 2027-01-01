@@ -24,6 +24,7 @@ import {
   WritingWorkspacePage,
 } from '../pages/PracticePages';
 import { RankingPage } from '../pages/RankingPage';
+import { ProfilePage } from '../pages/ProfilePage';
 import {
   ChallengeHubPage,
   ChallengeMatchPage,
@@ -61,8 +62,11 @@ export const router = createBrowserRouter([
           { path: '/app/practice', element: <PracticeHubPage /> },
           { path: '/app/practice/speaking', element: <SpeakingComingSoonPage /> },
           { path: '/app/ranking', element: <RankingPage /> },
+          { path: '/app/profile', element: <ProfilePage /> },
+          { path: '/app/profile/:userId', element: <ProfilePage /> },
           { path: '/app/challenge', element: <ChallengeHubPage /> },
-          { path: '/app/settings', element: <Navigate to="/app/settings/profile" replace /> },
+          { path: '/app/settings', element: <Navigate to="/app/settings/goal" replace /> },
+          { path: '/app/settings/profile', element: <Navigate to="/app/profile" replace /> },
           { path: '/app/settings/:tab', element: <SettingsPage /> },
         ],
       },

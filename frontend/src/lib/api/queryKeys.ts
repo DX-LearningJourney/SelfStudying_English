@@ -1,6 +1,7 @@
 export const queryKeys = {
   authConfig: ['auth', 'config'] as const,
   me: ['me'] as const,
+  profile: (userId: string, year?: number) => ['profiles', userId, year ?? 'current'] as const,
   dashboard: {
     summary: ['dashboard', 'summary'] as const,
     analytics: (range: '7d' | '30d' | '90d') => ['dashboard', 'analytics', range] as const,

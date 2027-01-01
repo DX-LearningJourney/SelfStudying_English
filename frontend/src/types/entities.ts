@@ -19,6 +19,73 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 export type BgPreset = 'warm' | 'slate' | 'clean';
 export type DensityMode = 'comfortable' | 'compact';
 
+export interface SocialLinks {
+  facebook?: string;
+  instagram?: string;
+  threads?: string;
+  x?: string;
+  linkedin?: string;
+  youtube?: string;
+  github?: string;
+  website?: string;
+}
+
+export interface ProfilePostItem {
+  id: string;
+  content: string;
+  mood: string | null;
+  likesCount: number;
+  likedByMe: boolean;
+  createdAt: string;
+  author: {
+    id: string;
+    displayName: string;
+    avatarUrl: string | null;
+    xp: number;
+    level: number;
+  };
+}
+
+export interface PublicProfileResponse {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+  role: UserRole;
+  createdAt: string;
+  isOwner: boolean;
+  profile: {
+    bio: string | null;
+    quote: string | null;
+    targetExam: ExamType;
+    targetScore: string | null;
+    currentLevel: LevelType;
+    xp: number;
+    level: number;
+    levelTitle: string;
+    viewCount: number;
+    socialLinks: SocialLinks;
+  };
+  streak: {
+    current: number;
+    best: number;
+  };
+  badges: Array<{
+    key: string;
+    name: string;
+    description: string;
+    frameStyle: string | null;
+    unlockedAt: string;
+  }>;
+  stats: {
+    totalWordsLearned: number;
+    totalSessions: number;
+    challengeWins: number;
+    postCount: number;
+  };
+  heatmap: HeatmapResponse;
+  posts: ProfilePostItem[];
+}
+
 export interface UserProfile {
   userId: string;
   bio: string | null;
@@ -30,6 +97,8 @@ export interface UserProfile {
   xp: number;
   level: number;
   levelTitle: string;
+  viewCount?: number;
+  socialLinks?: SocialLinks;
 }
 
 export interface LearningGoal {

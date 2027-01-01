@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Crown, Flame, Trophy, Zap } from 'lucide-react';
 import { api } from '../lib/api/endpoints';
@@ -93,31 +94,33 @@ export function RankingPage() {
                         : 'order-3 py-5',
                   )}
                 >
-                  <div className="relative">
-                    {isFirst && (
-                      <Crown className="absolute -top-5 left-1/2 h-5 w-5 -translate-x-1/2 fill-amber-400 text-amber-500" />
-                    )}
-                    <Avatar
-                      name={p.displayName}
-                      avatarUrl={p.avatarUrl}
-                      frame={p.frameBadge}
-                      xp={board === 'xp' ? p.xp : undefined}
-                      showRankBadge={board === 'xp'}
-                      size={isFirst ? 'xl' : 'lg'}
-                    />
-                    <span
-                      className={cn(
-                        'absolute -bottom-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold text-white shadow',
-                        isFirst ? 'bg-amber-500' : p.rank === 2 ? 'bg-slate-400' : 'bg-orange-600',
+                  <Link to={`/app/profile/${p.userId}`} className="group flex flex-col items-center">
+                    <div className="relative">
+                      {isFirst && (
+                        <Crown className="absolute -top-5 left-1/2 h-5 w-5 -translate-x-1/2 fill-amber-400 text-amber-500" />
                       )}
-                    >
-                      #{p.rank}
-                    </span>
-                  </div>
-                  <p className="mt-4 font-heading text-base font-extrabold text-text">
-                    {p.displayName}
-                    {p.isCurrentUser && <span className="ml-1 text-xs text-accent">(Bạn)</span>}
-                  </p>
+                      <Avatar
+                        name={p.displayName}
+                        avatarUrl={p.avatarUrl}
+                        frame={p.frameBadge}
+                        xp={board === 'xp' ? p.xp : undefined}
+                        showRankBadge={board === 'xp'}
+                        size={isFirst ? 'xl' : 'lg'}
+                      />
+                      <span
+                        className={cn(
+                          'absolute -bottom-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold text-white shadow',
+                          isFirst ? 'bg-amber-500' : p.rank === 2 ? 'bg-slate-400' : 'bg-orange-600',
+                        )}
+                      >
+                        #{p.rank}
+                      </span>
+                    </div>
+                    <p className="mt-4 font-heading text-base font-extrabold text-text group-hover:text-accent transition">
+                      {p.displayName}
+                      {p.isCurrentUser && <span className="ml-1 text-xs text-accent">(Bạn)</span>}
+                    </p>
+                  </Link>
                   <p className="text-xs text-text-muted">Level {p.level}</p>
                   <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-bg-subtle px-3 py-1 text-sm font-extrabold tabular-nums">
                     {board === 'xp' ? (
@@ -165,7 +168,7 @@ export function RankingPage() {
                         #{row.rank}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
+                        <Link to={`/app/profile/${row.userId}`} className="group flex items-center gap-3">
                           <Avatar
                             name={row.displayName}
                             avatarUrl={row.avatarUrl}
@@ -174,7 +177,7 @@ export function RankingPage() {
                             size="sm"
                           />
                           <div>
-                            <p className="font-semibold text-text">
+                            <p className="font-semibold text-text group-hover:text-accent transition">
                               {row.displayName}{' '}
                               {board === 'xp' && (
                                 <span className="text-xs" title={`Hạng ${getRankFromXp(row.xp).name}`}>
@@ -187,7 +190,7 @@ export function RankingPage() {
                             </p>
                             <p className="text-xs text-text-subtle sm:hidden">Level {row.level}</p>
                           </div>
-                        </div>
+                        </Link>
                       </td>
                       <td className="px-4 py-3 hidden sm:table-cell text-text-muted">
                         Lv.{row.level}

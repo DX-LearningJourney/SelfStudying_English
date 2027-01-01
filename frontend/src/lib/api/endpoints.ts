@@ -18,7 +18,10 @@ import type {
   PracticeDetail,
   PracticeListItem,
   PracticeType,
+  ProfilePostItem,
+  PublicProfileResponse,
   SessionCompleteResult,
+  SocialLinks,
   SrsRating,
   StartedSession,
   User,
@@ -81,6 +84,32 @@ export const api = {
     }) => apiFetch<User>('/users/me/onboarding', { method: 'POST', body: JSON.stringify(body) }),
     exportData: () => apiFetch<Record<string, unknown>>('/users/me/export'),
     deleteAccount: () => apiFetch<{ deleted: boolean }>('/users/me', { method: 'DELETE' }),
+  },
+  profiles: {
+    get: (userId: string, year?: number) =>
+      apiFetch<PublicProfileResponse>(`/profiles/${userId}${year ? `?year=${year}` : ''}`),
+    recordView: (userId: string) =>
+      apiFetch<{ viewCount: number; incremented: boolean }>(`/profiles/${userId}/view`, {
+        method: 'POST',
+      }),
+    updateSocialLinks: (links: SocialLinks) =>
+      apiFetch<{ socialLinks: SocialLinks }>('/profiles/me/social-links', {
+        method: 'PATCH',
+        body: JSON.stringify(links),
+      }),
+    createPost: (body: { content: string; mood?: string }) =>
+      apiFetch<ProfilePostItem>('/profiles/me/posts', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    deletePost: (postId: string) =>
+      apiFetch<{ deleted: boolean }>(`/profiles/me/posts/${postId}`, {
+        method: 'DELETE',
+      }),
+    toggleLike: (postId: string) =>
+      apiFetch<{ likedByMe: boolean; likesCount: number }>(`/profiles/posts/${postId}/like`, {
+        method: 'POST',
+      }),
   },
   dashboard: {
     summary: () => apiFetch<DashboardSummary>('/dashboard/summary'),

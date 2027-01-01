@@ -142,6 +142,8 @@ model User {
   matchPlayers     MatchPlayer[]
   matchAnswers     MatchAnswer[]
   auditLogs        AuditLog[]
+  profilePosts     ProfilePost[]
+  profilePostLikes ProfilePostLike[]
 
   @@unique([provider, providerId])
   @@index([role])
@@ -174,9 +176,38 @@ model UserProfile {
   timezone     String    @default("Asia/Ho_Chi_Minh")
   totalXp      Int       @default(0)
   level        Int       @default(1)
+  viewCount    Int       @default(0)
+  socialLinks  Json?
   updatedAt    DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ProfilePost {
+  id         String            @id @default(cuid())
+  userId     String
+  content    String
+  mood       String?
+  likesCount Int               @default(0)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  user  User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  likes ProfilePostLike[]
+
+  @@index([userId, createdAt])
+}
+
+model ProfilePostLike {
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post ProfilePost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@index([userId])
 }
 
 model LearningGoal {

@@ -209,6 +209,8 @@ export class AuthService {
             xp: totalXp,
             level,
             levelTitle: levelTitle(level),
+            viewCount: user.profile.viewCount ?? 0,
+            socialLinks: (user.profile.socialLinks as Record<string, string> | null) ?? {},
           }
         : null,
       goal: user.learningGoal,

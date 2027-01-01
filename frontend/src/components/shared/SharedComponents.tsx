@@ -105,6 +105,7 @@ export function Avatar({
       <span
         className={cn(
           'flex h-full w-full items-center justify-center overflow-hidden rounded-full font-bold text-white',
+          rank && 'ring-2 ring-surface',
           preset ? `bg-gradient-to-br ${preset.bg}` : 'bg-gradient-brand',
         )}
       >
@@ -322,36 +323,6 @@ export function AvatarPickerModal({
               </button>
             );
           })}
-        </div>
-
-        {/* Classic Emoji Badges Option */}
-        <div className="rounded-xl border border-border bg-bg-subtle/45 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-text-muted">Biểu tượng linh vật nhanh:</span>
-            <div className="flex flex-wrap gap-2">
-              {PRESET_AVATARS.map((p) => {
-                const isActive = activeUrl === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    disabled={savingUrl !== null}
-                    onClick={() => persistAvatar(p.id, false)}
-                    title={p.label}
-                    className={cn(
-                      'flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br text-base transition cursor-pointer',
-                      p.bg,
-                      isActive
-                        ? 'ring-2 ring-accent ring-offset-2 ring-offset-surface scale-105'
-                        : 'opacity-80 hover:opacity-100 hover:scale-105',
-                    )}
-                  >
-                    {p.emoji}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
         </div>
 
         {/* Future Supabase Storage Upload Note */}
