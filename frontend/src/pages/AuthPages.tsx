@@ -40,8 +40,12 @@ function AuthSplitLayout({ children }: { children: ReactNode }) {
         {/* Top Brand Header */}
         <div className="relative z-10">
           <Link to="/" className="inline-flex items-center gap-2.5 drop-shadow">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-primary font-heading text-base font-extrabold text-on-accent shadow-glow ring-1 ring-white/20">
-              S
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-navy-950 shadow-glow ring-1 ring-white/25">
+              <img
+                src="/chatbot.png"
+                alt="Self-Studying Logo"
+                className="h-full w-full object-cover"
+              />
             </div>
             <div>
               <span className="font-heading text-lg font-extrabold tracking-tight text-white">

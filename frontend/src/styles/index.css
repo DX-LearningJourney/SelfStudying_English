@@ -286,12 +286,55 @@
   animation: pixel-bob 0.85s steps(2, end) infinite;
 }
 
+/* ---------------------------------------------------------------------
+   Floating AI Chatbot Glow & Streaming Cursor
+   --------------------------------------------------------------------- */
+@keyframes chatbot-halo {
+  0%, 100% {
+    box-shadow:
+      0 0 0 0 rgba(45, 212, 191, 0.55),
+      0 0 22px rgba(45, 212, 191, 0.65),
+      0 0 42px rgba(56, 189, 248, 0.38);
+  }
+  50% {
+    box-shadow:
+      0 0 0 10px rgba(45, 212, 191, 0),
+      0 0 32px rgba(163, 230, 53, 0.72),
+      0 0 58px rgba(45, 212, 191, 0.55);
+  }
+}
+
+@keyframes chatbot-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes chatbot-cursor {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.chatbot-glow-btn {
+  animation: chatbot-halo 2.4s ease-in-out infinite;
+}
+
+.chatbot-ring-spin {
+  background: conic-gradient(from 0deg, #2DD4BF, #38BDF8, #A3E635, #818CF8, #2DD4BF);
+  animation: chatbot-spin 4s linear infinite;
+}
+
+.chatbot-cursor {
+  animation: chatbot-cursor 0.8s steps(1, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .animate-float-y,
   .animate-fade-up,
   .animate-flame,
   .animate-pixel-bob,
+  .chatbot-glow-btn,
+  .chatbot-ring-spin,
+  .chatbot-cursor,
   .stagger > *,
   .skeleton-shimmer::after,
   .progress-shine::after {

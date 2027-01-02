@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { PublicFooter, PublicHeader } from '../components/layout/PublicLayout';
 import { DemoBanner } from '../components/shared/SharedComponents';
+import { FloatingChatbot } from '../components/shared/FloatingChatbot';
 import { Badge, Button, Card, Progress } from '../components/ui/primitives';
 import { cn } from '../lib/cn';
 
@@ -715,6 +716,7 @@ export function LandingPage() {
       </main>
 
       <PublicFooter />
+      <FloatingChatbot />
     </div>
   );
 }

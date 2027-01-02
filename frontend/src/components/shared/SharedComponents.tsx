@@ -485,17 +485,12 @@ export function DemoBanner({ text }: { text?: string }) {
 export function BrandLogo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-brand text-white shadow-sm ring-1 ring-white/10">
-        <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 to-transparent" />
-        <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none" aria-hidden="true">
-          <path
-            d="M7 10H19M7 16H25M7 22H15"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          <circle cx="23" cy="22" r="3" fill="#A3E635" />
-        </svg>
+      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-navy-950 shadow-sm ring-1 ring-border">
+        <img
+          src="/chatbot.png"
+          alt="Self-Studying Logo"
+          className="h-full w-full object-cover"
+        />
       </div>
       {!compact && (
         <div className="leading-tight">
